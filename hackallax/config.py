@@ -27,6 +27,8 @@ class TankConfig:
 class SupplyConfig:
     restriction_d: float   # m, equivalent orifice diameter of hose + quick-disconnects
     restriction_cd: float
+    regulator_p: float | None = None   # Pa abs regulator set pressure; None = no regulator
+    regulator_dropout: float = 0.0     # Pa, tank must exceed set pressure by this to regulate
 
 
 @dataclass
@@ -100,7 +102,12 @@ def load_config(path: str | Path | None = None) -> DesignConfig:
             T0=t["T0_K"],
             polytropic_n=t["polytropic_n"],
         ),
-        supply=SupplyConfig(restriction_d=s["restriction_d_mm"] / 1e3, restriction_cd=s["restriction_cd"]),
+        supply=SupplyConfig(
+            restriction_d=s["restriction_d_mm"] / 1e3,
+            restriction_cd=s["restriction_cd"],
+            regulator_p=gas.psig_to_pa(s["regulator_psig"]) if s.get("regulator_psig") is not None else None,
+            regulator_dropout=s.get("regulator_dropout_psi", 0.0) * gas.PSI,
+        ),
         nozzle=NozzleConfig(
             throat_d=n["throat_d_mm"] / 1e3,
             ke_efficiency=n["ke_efficiency"],
@@ -139,7 +146,7 @@ def notes_config(path: str | Path | None = None) -> DesignConfig:
     cfg = load_config(path)
     return dataclasses.replace(
         cfg,
-        supply=dataclasses.replace(cfg.supply, restriction_d=4.0e-3, restriction_cd=0.8),
+        supply=dataclasses.replace(cfg.supply, restriction_d=4.0e-3, restriction_cd=0.8, regulator_p=None),
         nozzle=dataclasses.replace(cfg.nozzle, throat_d=3.5e-3, design_jet_d=6.0e-3),
         wheel=dataclasses.replace(cfg.wheel, bucket_count=None, bucket_width=None),
     )

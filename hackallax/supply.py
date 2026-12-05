@@ -3,6 +3,8 @@
 Model (quasi-steady, SI units, pressures Pa absolute):
 
     tank (V, polytropic p/rho^n = const)
+      -> optional pressure regulator (outlet held at the set pressure while the tank is
+         above set + dropout; below that it is wide open and passes p_tank - dropout)
       -> supply restriction (hose + quick-disconnects as one equivalent orifice, Cd_r A_r)
       -> small plenum at the nozzle inlet (p_n; velocity negligible, so p_n ~ stagnation)
       -> nozzle throat(s) (count x Cd_n A_n) -> ambient
@@ -48,6 +50,24 @@ class SupplyState:
     T_nozzle_in: float
     mdot: float
     which_choked: str
+    p_regulated: float | None = None   # regulator outlet [Pa abs], None without a regulator
+    regulating: bool = False           # True while the regulator holds its set pressure
+
+
+def regulator_outlet(p_tank: float, cfg: DesignConfig) -> tuple[float, bool]:
+    """(pressure feeding the hose [Pa abs], regulating?) for an ideal regulator.
+
+    Ideal means no droop with flow: the outlet sits at the set pressure while the tank is at
+    least `regulator_dropout` above it, and follows p_tank - dropout once the tank falls
+    below that. Real regulators droop a few psi as flow rises; measure it if it matters.
+    """
+    reg = getattr(cfg.supply, "regulator_p", None)
+    if reg is None:
+        return p_tank, False
+    drop = getattr(cfg.supply, "regulator_dropout", 0.0)
+    if p_tank - drop >= reg:
+        return reg, True
+    return max(p_tank - drop, cfg.run.p_ambient), False
 
 
 def _area(d: float) -> float:
@@ -87,8 +107,10 @@ def supply_state(p_tank: float, T_tank: float, cfg: DesignConfig,
                  nozzle_cd: float = DEFAULT_NOZZLE_CD) -> SupplyState:
     """Steady state of restriction + nozzle(s) for a given tank state (Pa abs, K)."""
     cda_r, cda_n = _cdas(cfg, nozzle_cd)
-    p_n, m, which = _series_flow(p_tank, T_tank, cda_r, cda_n, cfg.run.p_ambient)
-    return SupplyState(p_tank, T_tank, p_n, T_tank, m, which)
+    p_up, regulating = regulator_outlet(p_tank, cfg)
+    p_n, m, which = _series_flow(p_up, T_tank, cda_r, cda_n, cfg.run.p_ambient)
+    return SupplyState(p_tank, T_tank, p_n, T_tank, m, which,
+                       p_up if cfg.supply.regulator_p is not None else None, regulating)
 
 
 # ---- blowdown ----------------------------------------------------------------
@@ -111,6 +133,7 @@ class BlowdownResult:
     mass_remaining: np.ndarray
     mass_delivered: np.ndarray
     which_choked: np.ndarray
+    regulating: np.ndarray | None = None   # bool per time point, None without a regulator
     _state_at: Callable[[float], SupplyState] | None = field(default=None, repr=False)
 
     def interp(self, name: str, t):
@@ -125,7 +148,8 @@ class BlowdownResult:
 
 
 def _blowdown_core(volume: float, p0: float, T0: float, n: float, cda_r: float,
-                   cda_n: float | None, p_amb: float, t_eval: np.ndarray) -> BlowdownResult:
+                   cda_n: float | None, p_amb: float, t_eval: np.ndarray,
+                   regulator: Callable[[float], tuple[float, bool]] | None = None) -> BlowdownResult:
     R = gas.R_AIR
     m0 = p0 * volume / (R * T0)
 
@@ -135,8 +159,13 @@ def _blowdown_core(volume: float, p0: float, T0: float, n: float, cda_r: float,
 
     def state(m: float) -> SupplyState:
         p_t, T_t = tank(m)
-        p_n, mdot, which = _series_flow(p_t, T_t, cda_r, cda_n, p_amb)
-        return SupplyState(p_t, T_t, p_n, T_t, mdot, which)
+        if regulator is None:
+            p_up, reg_on, p_reg = p_t, False, None
+        else:
+            p_up, reg_on = regulator(p_t)
+            p_reg = p_up
+        p_n, mdot, which = _series_flow(p_up, T_t, cda_r, cda_n, p_amb)
+        return SupplyState(p_t, T_t, p_n, T_t, mdot, which, p_reg, reg_on)
 
     def rhs(_t, y):
         return [-state(y[0]).mdot]
@@ -157,6 +186,7 @@ def _blowdown_core(volume: float, p0: float, T0: float, n: float, cda_r: float,
         mass_remaining=m,
         mass_delivered=m0 - m,
         which_choked=np.array([s.which_choked for s in states]),
+        regulating=None if regulator is None else np.array([s.regulating for s in states]),
         _state_at=lambda tt: state(float(sol.sol(tt)[0])),
     )
 
@@ -171,8 +201,9 @@ def blowdown(cfg: DesignConfig, t_end: float | None = None, n_points: int = 301,
     t_end = cfg.run.duration if t_end is None else t_end
     cda_r, cda_n = _cdas(cfg, nozzle_cd)
     n = cfg.tank.polytropic_n if polytropic_n is None else polytropic_n
+    reg = None if cfg.supply.regulator_p is None else (lambda p_t: regulator_outlet(p_t, cfg))
     return _blowdown_core(cfg.tank.volume, cfg.tank.p0, cfg.tank.T0, n, cda_r, cda_n,
-                          cfg.run.p_ambient, np.linspace(0.0, t_end, n_points))
+                          cfg.run.p_ambient, np.linspace(0.0, t_end, n_points), regulator=reg)
 
 
 def polytropic_sensitivity(cfg: DesignConfig, ns=(1.0, 1.25, 1.4), t_end: float | None = None,

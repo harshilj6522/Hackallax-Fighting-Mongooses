@@ -123,3 +123,37 @@ def test_fit_decay_with_n(cfg):
                                  T0=293.0, fit_n=True)
     assert fit.cda == pytest.approx(cda_true, rel=0.01)
     assert fit.polytropic_n == pytest.approx(1.1, abs=0.02)
+
+
+def _regulated(cfg, psig=120.0, dropout_psi=10.0, throat=None):
+    import dataclasses
+    c = dataclasses.replace(cfg, supply=dataclasses.replace(
+        cfg.supply, regulator_p=gas.psig_to_pa(psig), regulator_dropout=dropout_psi * gas.PSI))
+    if throat:
+        c = dataclasses.replace(c, nozzle=dataclasses.replace(c.nozzle, throat_d=throat))
+    return c
+
+
+def test_regulator_holds_then_drops_out(cfg):
+    c = _regulated(cfg, throat=4.0e-3)
+    bd = supply.blowdown(c)
+    assert bd.regulating[0] and not bd.regulating[-1]
+    i_off = int(np.argmax(~bd.regulating))
+    # outlet constant while regulating: nozzle inlet varies only through tank temperature
+    p_in = bd.p_nozzle_in[:i_off]
+    assert p_in.max() - p_in.min() < 0.02 * p_in.max()
+    # drop-out happens when the tank reaches set + dropout
+    assert gas.pa_to_psig(bd.p_tank[i_off]) == pytest.approx(130.0, abs=2.0)
+    assert bd.p_nozzle_in[-1] < 0.8 * bd.p_nozzle_in[0]
+
+
+def test_small_throat_regulates_whole_run(cfg):
+    bd = supply.blowdown(_regulated(cfg, throat=2.5e-3))
+    assert bd.regulating.all()
+    assert bd.mdot.max() - bd.mdot.min() < 0.1 * bd.mdot.max()
+
+
+def test_regulator_caps_nozzle_pressure(cfg):
+    s = supply.supply_state(cfg.tank.p0, cfg.tank.T0, _regulated(cfg))
+    assert s.regulating and s.p_regulated == pytest.approx(gas.psig_to_pa(120.0))
+    assert s.p_nozzle_in < s.p_regulated
