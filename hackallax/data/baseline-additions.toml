@@ -1,0 +1,31 @@
+# Paste these tables into hackallax/data/baseline.toml, then remove this file.
+# config.py needs matching dataclasses (see INTEGRATION.md).
+
+[drive]
+type = "belt"          # "belt" reproduces the 495 / 740 W runs; switch to "gears" once the motor is measured
+
+[gears]
+z_pinion = 16          # on the wheel hub
+z_gear = 80            # on the generator; ratio = z_gear / z_pinion = wheel rpm / generator rpm
+module_mm = 2.0
+pressure_angle_deg = 20.0
+plates_pinion = 3
+plates_gear = 3
+friction = 0.17        # guess, greased Al on Al
+verified = false
+
+[generator]
+# Placeholder until the motor is measured. Ke inferred from simulate's 20 ohm
+# placeholder at 5:1 with a guessed 1 ohm winding, not read from a motor.
+name = "placeholder"
+ke_v_per_krpm = 74.2
+rw_ohm = 1.0
+load_ohm = 20.0
+max_rpm = 1e9
+max_voltage = 1e9
+max_current = 1e9
+verified = false
+
+# Treadmill-class example (typical values, not measured). To try it:
+# z_pinion = 18, z_gear = 30, ke_v_per_krpm = 26.0, rw_ohm = 1.5,
+# load_ohm = 21.8, max_rpm = 6700, max_voltage = 180, max_current = 15
