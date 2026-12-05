@@ -132,7 +132,7 @@ def build_models(cfg: DesignConfig, *, loss_overrides: dict | None = None,
     lkw = dict(loss_overrides or {})
     if cfg.wheel.type.lower() == "pelton":
         lg = losses.LossGeometry(pitch_d=cfg.wheel.pitch_d, n_buckets=geom.z,
-                                 bucket_width=geom.bucket_width.nom,
+                                 bucket_width=cfg.wheel.bucket_width or geom.bucket_width.nom,
                                  bucket_radial=geom.bucket_length.nom,
                                  bucket_depth=geom.bucket_depth.nom,
                                  jet_d=cfg.nozzle.design_jet_d, standoff=cfg.nozzle.standoff,

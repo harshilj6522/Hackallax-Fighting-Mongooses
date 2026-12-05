@@ -17,9 +17,10 @@ restriction_d_mm = 5.0
 restriction_cd = 0.7
 
 [nozzle]
-throat_d_mm = 3.5
+# 4.0 mm throat: best over the run with the 5 mm quick-connect (3.5 mm was the notes' value)
+throat_d_mm = 4.0
 ke_efficiency = 0.70      # 70% of ideal jet kinetic energy, converging nozzle
-design_jet_d_mm = 6.0
+design_jet_d_mm = 7.0     # ~6.1 mm expanded, ~7.1 mm at 12 mm standoff (6.0 for the 3.5 mm throat)
 standoff_mm = 12.0
 count = 1
 cd = 0.95
@@ -32,7 +33,10 @@ k = 0.5                   # bucket relative-velocity retention, guess for air
 exit_angle_deg = 15.0     # 165 deg bucket
 turgo_jet_angle_deg = 20.0
 belt_ratio = 4.0          # wheel : generator
-# bucket_count = 32       # Pelton; omit to use the Tygun rule
+# Recommended bucket: see cad/pelton_bucket_drawing.png. Fewer, narrower buckets cut windage;
+# 24 still intercepts the whole jet up to U/c = 0.5.
+bucket_count = 24          # Pelton; omit to use the Tygun rule
+bucket_width_mm = 28.0     # 4.0 jet d; omit for 4.5 d
 turgo_blade_count = 22
 turgo_blade_inlet_deg = 24.3   # power-weighted compromise over the run
 

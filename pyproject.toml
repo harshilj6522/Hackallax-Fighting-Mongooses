@@ -7,13 +7,14 @@ dependencies = ["numpy", "scipy", "matplotlib"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+cad = ["cadquery"]
 
 [build-system]
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["hackallax", "hackallax.tests"]
+packages = ["hackallax", "hackallax.tests", "hackallax.cad"]
 
 [tool.setuptools.package-data]
 hackallax = ["data/*.toml"]

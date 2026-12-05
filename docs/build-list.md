@@ -30,12 +30,14 @@ On hand:
 
 Print the Pelton in SLS PA12 in the 9 pm slot. Put two wheels in the batch if they fit, since the slot is a scheduled one-shot. Add a balancing test disc and a spare set of buckets if the wheel design allows separate buckets.
 
-Baseline geometry from `geometry.design_pelton` (200 mm pitch, 6 mm jet):
+Recommended bucket (STEP files and drawing in `cad/`, built by `hackallax/cad/pelton_bucket.py`):
 
-- 32 buckets (Tygun gives 31.7). The check that the jet never slips between buckets only needs 14 at the start and 24 at U/c 0.5, so 32 has margin.
-- Bucket width 27 mm, radial length 15 mm, depth 6 mm, notch about 7 mm.
-- Overall diameter 215 mm.
-- If the throat goes to 4.0 mm (see the air path section), the jet is about 7 mm. Rerun `geometry.design_pelton` with `jet_d = 7e-3`; the buckets grow about 15%.
+- 4.0 mm nozzle throat, 7 mm design jet.
+- 24 buckets on a 200 mm pitch diameter, pitch 26.2 mm, tip diameter 217.5 mm.
+- Bucket width 28 mm (4.0 jet d), radial length 17.5 mm (2.5 d), cup depth 7 mm (1.0 d), wall 2 mm.
+- 165 deg bucket (15 deg lip exit angle), 30 deg splitter, notch 8 mm wide and 4.5 mm deep from the tip.
+- About 2.0 g per bucket in PA12 including the root block.
+- Narrower and fewer buckets than the textbook 4.5 d and Tygun count, because bucket windage dominates the losses. 24 buckets still intercept the whole jet up to U/c = 0.5. With this bucket the simulator gives about 456 W average and 1,030 W best 1 s (nominal windage, 20 ohm placeholder load).
 
 Strength:
 

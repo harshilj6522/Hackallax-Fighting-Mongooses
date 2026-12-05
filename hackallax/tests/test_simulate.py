@@ -2,15 +2,13 @@ import dataclasses
 
 import pytest
 
-from hackallax.config import load_config
+from hackallax.config import notes_config
 from hackallax.simulate import simulate
 
 
 @pytest.fixture(scope="module")
 def notes_cfg():
-    base = load_config()
-    return dataclasses.replace(
-        base, supply=dataclasses.replace(base.supply, restriction_d=4.0e-3, restriction_cd=0.8))
+    return notes_config()
 
 
 def test_lossless_run_close_to_notes(notes_cfg):

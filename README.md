@@ -47,6 +47,20 @@ The design lives in `hackallax/data/baseline.toml`. Edit it (or a copy passed to
 
 The generator in `simulate` is a placeholder (E = Ke rpm, I = E/(Rw+RL)). The electronics side can replace it with `load_torque_fn` and `load_power_fn`.
 
+## CAD
+
+`hackallax/cad/pelton_bucket.py` builds the recommended Pelton bucket from `BucketParams` and writes STEP files and a dimensioned drawing. It needs CadQuery (`pip install -e ".[cad]"`).
+
+```bash
+python -m hackallax.cad.pelton_bucket
+```
+
+Outputs in `cad/`:
+
+- `pelton_bucket.step`: one bucket with its root block, at wheel angle 0
+- `pelton_bucket_pair.step`: two adjacent buckets on a rim-ring segment
+- `pelton_bucket_drawing.png`: front view, sections, side view, isometric and title block
+
 ## Docs
 
 - `docs/design-notes.md`: summary of the original design notes

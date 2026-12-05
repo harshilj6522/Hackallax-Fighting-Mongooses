@@ -313,6 +313,8 @@ def design_turgo(
 def design_from_config(cfg, **kw) -> PeltonGeometry | TurgoGeometry:
     """Size the wheel named in a DesignConfig (cfg.wheel.type, pitch_d, nozzle.design_jet_d)."""
     if cfg.wheel.type.lower() == "pelton":
+        if getattr(cfg.wheel, "bucket_count", None) and "z" not in kw:
+            kw["z"] = cfg.wheel.bucket_count
         return design_pelton(cfg.wheel.pitch_d, cfg.nozzle.design_jet_d, **kw)
     return design_turgo(cfg.wheel.pitch_d, cfg.nozzle.design_jet_d,
                         alpha_deg=cfg.wheel.turgo_jet_angle_deg,

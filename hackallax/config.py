@@ -49,6 +49,7 @@ class WheelConfig:
     turgo_jet_angle_deg: float
     belt_ratio: float      # wheel rpm / generator rpm
     bucket_count: int | None = None          # Pelton; None = Tygun rule
+    bucket_width: float | None = None        # m, Pelton bucket axial width; None = 4.5 jet d
     turgo_blade_count: int = 22
     turgo_blade_inlet_deg: float | None = 24.3  # None = blade always matched (unphysical runaway)
 
@@ -117,6 +118,7 @@ def load_config(path: str | Path | None = None) -> DesignConfig:
             turgo_jet_angle_deg=w["turgo_jet_angle_deg"],
             belt_ratio=w["belt_ratio"],
             bucket_count=w.get("bucket_count"),
+            bucket_width=w["bucket_width_mm"] / 1e3 if w.get("bucket_width_mm") else None,
             turgo_blade_count=w.get("turgo_blade_count", 22),
             turgo_blade_inlet_deg=w.get("turgo_blade_inlet_deg", 24.3),
         ),
@@ -125,4 +127,19 @@ def load_config(path: str | Path | None = None) -> DesignConfig:
         material=d["build"]["material"],
         printer=d["build"]["printer"],
         extra=d.get("extra", {}),
+    )
+
+
+def notes_config(path: str | Path | None = None) -> DesignConfig:
+    """The original design notes' assumptions, for checking the models against the notes.
+
+    4 mm / Cd 0.8 supply restriction, 3.5 mm throat, 6 mm design jet, Tygun bucket count.
+    """
+    import dataclasses
+    cfg = load_config(path)
+    return dataclasses.replace(
+        cfg,
+        supply=dataclasses.replace(cfg.supply, restriction_d=4.0e-3, restriction_cd=0.8),
+        nozzle=dataclasses.replace(cfg.nozzle, throat_d=3.5e-3, design_jet_d=6.0e-3),
+        wheel=dataclasses.replace(cfg.wheel, bucket_count=None, bucket_width=None),
     )

@@ -1,19 +1,14 @@
-import dataclasses
-
 import numpy as np
 import pytest
 
 from hackallax import gas, supply
-from hackallax.config import load_config
+from hackallax.config import notes_config
 
 
 @pytest.fixture(scope="module")
 def cfg():
-    # The design notes assumed a 4 mm, Cd 0.8 supply restriction. The baseline now uses the
-    # measured 5 mm quick-connect bore, so pin the notes' assumption here to check the model.
-    base = load_config()
-    return dataclasses.replace(
-        base, supply=dataclasses.replace(base.supply, restriction_d=4.0e-3, restriction_cd=0.8))
+    # checks the model against the design notes, so use the notes' assumptions
+    return notes_config()
 
 
 @pytest.fixture(scope="module")
