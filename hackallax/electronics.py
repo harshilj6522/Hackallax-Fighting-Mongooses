@@ -18,6 +18,8 @@ Motor data are from the challenge spec. Armature inertias are estimates, marked 
     python -m hackallax.electronics                     # ratio from the config
     python -m hackallax.electronics --ratio 4           # override the drive ratio
     python -m hackallax.electronics --bank 1:6,10:4     # load bank as ohm:count pairs
+    python -m hackallax.electronics --sweep             # power against R for several ratios, saves a plot
+    python -m hackallax.electronics --brake             # stopping the wheel with the generator after a run
 """
 from __future__ import annotations
 
@@ -350,6 +352,106 @@ def select(cfg: DesignConfig | None = None, *, ratio: float | None = None, bank:
     return cfg, results, lim, burst, run_info, bank
 
 
+# --------------------------------------------------------------------------------------
+# Resistance sweep across drive ratios
+# --------------------------------------------------------------------------------------
+SWEEP_RATIOS = (4.0, 5.0, 6.0, 6.5)
+SWEEP_OHMS = (1.0, 2.0, 3.0, 5.0, 7.5, 10.0, 12.5, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0)
+
+
+def resistance_sweep(cfg: DesignConfig | None = None, motor: Motor = MOTORS[-1], ratios=SWEEP_RATIOS,
+                     ohms=SWEEP_OHMS, burst_margin: float = 1.5) -> list[dict]:
+    """30 s average and best 1 s against load resistance for each drive ratio.
+
+    Each point is also run at low windage; `ok` is True only if both runs stay inside the limits.
+    """
+    base = cfg or load_config()
+    rows = []
+    for n in ratios:
+        c = with_ratio(base, n)
+        lim = Limits(wheel_rpm=burst_rpm(c) / burst_margin)
+        for r in ohms:
+            w = Wiring((Group(r, 1, 1),))
+            p = evaluate(c, motor, w, lim)
+            q = evaluate(c, motor, w, lim, windage="low")
+            rows.append(dict(ratio=n, ohm=r, average=p.average, peak=p.peak, current=p.i_max,
+                             motor_rpm=p.motor_rpm, wheel_rpm=p.wheel_rpm, low_average=q.average,
+                             low_motor_rpm=q.motor_rpm, low_wheel_rpm=q.wheel_rpm,
+                             failures=p.failures + ["low windage: " + f for f in q.failures],
+                             ok=p.ok and q.ok))
+    return rows
+
+
+def plot_resistance_sweep(rows: list[dict], path: str, motor_name: str = MOTORS[-1].name):
+    """Two panels: 30 s average and peak current against R, one line per ratio. Hollow markers fail a limit."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
+    for n in sorted({r["ratio"] for r in rows}):
+        rs = [r for r in rows if r["ratio"] == n]
+        x = [r["ohm"] for r in rs]
+        line, = ax[0].plot(x, [r["average"] for r in rs], label=f"{n:g}:1")
+        ax[1].plot(x, [r["current"] for r in rs], color=line.get_color(), label=f"{n:g}:1")
+        for r in rs:
+            face = line.get_color() if r["ok"] else "white"
+            ax[0].plot(r["ohm"], r["average"], "o", color=line.get_color(), mfc=face, ms=5)
+            ax[1].plot(r["ohm"], r["current"], "o", color=line.get_color(), mfc=face, ms=5)
+    for a in ax:
+        a.set_xscale("log")
+        a.set_xticks([1, 2, 5, 10, 20, 50])
+        a.set_xticklabels(["1", "2", "5", "10", "20", "50"])
+        a.set_xlabel("load resistance [ohm]")
+        a.axvline(10, color="0.6", lw=0.8, ls=":")
+        a.grid(alpha=0.3)
+    ax[0].set_ylabel("30 s average load power [W]")
+    ax[1].set_ylabel("peak current [A]")
+    ax[1].axhline(10, color="tab:red", lw=1, ls="--", label="2 hp limit 10 A")
+    ax[0].legend(title="drive ratio")
+    ax[1].legend()
+    fig.suptitle(f"{motor_name}: filled = inside all limits at nominal and low windage, hollow = fails one")
+    fig.tight_layout()
+    fig.savefig(path, dpi=120)
+    plt.close(fig)
+
+
+# --------------------------------------------------------------------------------------
+# Stopping the wheel with the generator (dynamic braking)
+# --------------------------------------------------------------------------------------
+def dynamic_brake(motor: Motor, ratio: float, wheel_rpm: float, r_load: float,
+                  j_wheel: float | None = None, cfg: DesignConfig | None = None) -> dict:
+    """Air off, load left connected: the generator alone slows the wheel.
+
+    With no air the only torques are the generator drag b * w (b = Kt Ke / (N^2 (Rw + RL)) at the
+    wheel), its no-load torque and windage. Ignoring the last two gives an exponential decay with
+    time constant tau = J / b, so this is an upper bound on the stopping time.
+    """
+    if j_wheel is None:
+        c = cfg or load_config()
+        rotor = structures.RotorDesign.from_config(c)
+        j_wheel = structures.mass_properties(rotor, c.material).J_wheel
+    J = j_wheel + motor.j_armature / ratio ** 2
+    ke_si = motor.ke_v_per_rpm * 60 / (2 * math.pi)
+    R = motor.r_winding + r_load
+    b = motor.kt * ke_si / (ratio ** 2 * R)
+    tau = J / b
+    w0 = wheel_rpm * 2 * math.pi / 60
+    emf0 = motor.ke_v_per_rpm * wheel_rpm / ratio
+    i0 = emf0 / R
+    return dict(J=J, tau_s=tau, t_to_10pct_s=tau * math.log(10), t_to_1000rpm_s=tau * math.log(max(wheel_rpm / 1000, 1)),
+                current0_A=i0, emf0_V=emf0, energy_J=0.5 * J * w0 ** 2,
+                over_current=i0 > motor.i_max, energy_in_load_J=0.5 * J * w0 ** 2 * r_load / R)
+
+
+def to_dc_machine(motor: Motor):
+    """The same motor as a `generator.DCMachine`, for the gear-matching tools in generator.py."""
+    from .generator import DCMachine
+    return DCMachine(name=motor.name, ke_v_per_krpm=motor.ke_v_per_rpm * 1000, rw_ohm=motor.r_winding,
+                     max_rpm=motor.rpm_rated, max_voltage=motor.ke_v_per_rpm * motor.rpm_rated,
+                     max_current=motor.i_max, verified=False)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Select the dyno motor and load bank wiring.")
     p.add_argument("--ratio", type=float, help="drive ratio, wheel rpm / generator rpm (default: config)")
@@ -357,7 +459,29 @@ def main(argv=None):
     p.add_argument("--burst-margin", type=float, default=1.5, help="wheel speed limit = burst estimate / this")
     p.add_argument("--overspeed", type=float, default=0.0, help="allowed motor overspeed fraction, e.g. 0.1")
     p.add_argument("--resolution", type=float, default=0.5, help="ohm step when thinning the wiring list")
+    p.add_argument("--sweep", action="store_true", help="single-resistor sweep over several ratios, with a plot")
+    p.add_argument("--plot", default="docs/electronics_r_sweep.png", help="where --sweep saves its plot")
+    p.add_argument("--brake", action="store_true", help="stopping time and current with the generator as a brake")
     a = p.parse_args(argv)
+    if a.sweep:
+        rows = resistance_sweep()
+        print(f"{'ratio':>6} {'ohm':>6} {'avg W':>6} {'1 s W':>6} {'A':>5} {'motor':>6} {'wheel':>6}  limits")
+        for r in rows:
+            print(f"{r['ratio']:6g} {r['ohm']:6g} {r['average']:6.0f} {r['peak']:6.0f} {r['current']:5.1f} "
+                  f"{r['motor_rpm']:6.0f} {r['wheel_rpm']:6.0f}  {'ok' if r['ok'] else '; '.join(r['failures'])}")
+        plot_resistance_sweep(rows, a.plot)
+        print("saved", a.plot)
+        return
+    if a.brake:
+        m = MOTORS[-1]
+        ratio = a.ratio or load_config().wheel.belt_ratio
+        print(f"{m.name}, {ratio:g}:1, braking from 8,000 rpm at the wheel, air off, windage ignored")
+        for r in (1.0, 2.0, 5.0, 10.0, 20.0, 30.0):
+            d = dynamic_brake(m, ratio, 8000.0, r)
+            print(f"  {r:5g} ohm: tau {d['tau_s']:.2f} s, to 10 % speed {d['t_to_10pct_s']:.1f} s, "
+                  f"first current {d['current0_A']:.1f} A{' (over the motor limit)' if d['over_current'] else ''}, "
+                  f"{d['energy_in_load_J']:.0f} J into the load")
+        return
     out = select(ratio=a.ratio, bank=a.bank, burst_margin=a.burst_margin, overspeed=a.overspeed,
                  resolution=a.resolution)
     print()

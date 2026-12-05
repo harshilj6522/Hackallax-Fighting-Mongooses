@@ -51,3 +51,21 @@ def test_open_load_runs_away():
     closed = el.run(cfg, motor, 30.0)
     opened = el.run(cfg, motor, 30.0, open_at=5.0)
     assert opened.wheel_rpm.max() > 1.5 * closed.wheel_rpm.max()
+
+
+def test_dynamic_brake_time_constant():
+    m = el.MOTORS[-1]
+    d10 = el.dynamic_brake(m, 6.0, 8000.0, 10.0, j_wheel=1.6e-3)
+    d20 = el.dynamic_brake(m, 6.0, 8000.0, 20.0, j_wheel=1.6e-3)
+    # tau = J / b with b proportional to 1 / (Rw + RL)
+    assert d20["tau_s"] / d10["tau_s"] == pytest.approx((m.r_winding + 20) / (m.r_winding + 10), rel=1e-9)
+    assert not d10["over_current"]
+    assert el.dynamic_brake(m, 6.0, 8000.0, 1.0, j_wheel=1.6e-3)["over_current"]
+
+
+def test_to_dc_machine_matches_motor():
+    m = el.MOTORS[-1]
+    dc = el.to_dc_machine(m)
+    op = dc.operating_point(6000.0, 6.0, 10.0)
+    assert op["gen_rpm"] == pytest.approx(1000.0)
+    assert op["emf_V"] == pytest.approx(m.ke_v_per_rpm * 1000.0, rel=1e-6)
