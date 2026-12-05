@@ -545,6 +545,8 @@ class LossModel:
     seal_torque: float = 0.0        # N m; 0 for a clearance hole, ~0.02-0.05 for a lip seal
     entrain_coeff: float = 0.08
     T0_jet: float = gas.T_STD       # jet stagnation temperature for compressibility estimates
+    drive_type: str = "belt"        # "belt" or "gears"
+    gear_loss_fraction: float = 0.0  # mesh loss as a fraction of transmitted power (gears)
 
     @classmethod
     def from_config(cls, cfg, **overrides) -> "LossModel":
@@ -555,6 +557,11 @@ class LossModel:
                 beta_deg=cfg.wheel.exit_angle_deg, wheel_type=cfg.wheel.type,
                 turgo_jet_angle_deg=cfg.wheel.turgo_jet_angle_deg, p_amb=cfg.run.p_ambient,
                 T0_jet=cfg.tank.T0)
+        drive = getattr(cfg, "drive", None)
+        if drive is not None and drive.type == "gears":
+            from .gears import from_toml
+            pair = from_toml(vars(cfg.gears))
+            m = replace(m, drive_type="gears", gear_loss_fraction=pair.mesh_loss_fraction())
         return replace(m, **overrides)
 
 
@@ -589,7 +596,13 @@ def loss_breakdown(omega: float, model: LossModel | None = None, mdot: float = 0
         out["thrust washer"] = thrust_washer_torque(Fa, m.bearing.thrust_mu, m.bearing.thrust_r_mean) * w
     else:
         out["thrust washer"] = 0.0
-    out["belt"] = belt_loss(w, m.belt, load_torque * w, T)["power"]
+    if m.drive_type == "gears":
+        f = m.gear_loss_fraction
+        out["belt"] = 0.0
+        out["gear mesh"] = load_torque * w * f / (1.0 - f)
+    else:
+        out["belt"] = belt_loss(w, m.belt, load_torque * w, T)["power"]
+        out["gear mesh"] = 0.0
     out["seal"] = m.seal_torque * w
     if include_jet:
         out.update(jet_losses(U, mdot, c, m.k, m.beta_deg, m.T0_jet, g.standoff, g.jet_d,
@@ -623,7 +636,7 @@ BASELINE_POINTS = [
 
 FLOW_KEYS = ["bucket friction (k)", "leaving loss", "jet entrainment", "jet misalignment", "jet miss/slip"]
 SHAFT_KEYS = ["disc windage", "bucket windage", "exhaust re-entrainment", "bearings", "thrust washer",
-              "belt", "seal"]
+              "belt", "gear mesh", "seal"]
 
 
 def loss_budget(cfg=None, omega: float = 1000.0, mdot: float = 0.03, c: float = 466.0,
@@ -654,11 +667,17 @@ def loss_budget(cfg=None, omega: float = 1000.0, mdot: float = 0.03, c: float = 
     P_bucket = bucket_work(mdot, c, U, model.k, model.beta_deg)
     pre = loss_breakdown(w, replace(model, belt=replace(model.belt, efficiency=1.0)), mdot, c, 0.0, True)
     pre.pop("belt")
+    pre.pop("gear mesh")
     P_trans = P_bucket - sum(pre.values())
     belt = belt_loss(w, model.belt, P_trans, model.housing_air_T)
     losses.update(pre)
-    losses["belt"] = belt["power"]
-    P_net = P_trans - belt["power"]
+    if model.drive_type == "gears":
+        drive_loss = P_trans * model.gear_loss_fraction
+        losses["belt"], losses["gear mesh"] = 0.0, drive_loss
+    else:
+        drive_loss = belt["power"]
+        losses["belt"], losses["gear mesh"] = drive_loss, 0.0
+    P_net = P_trans - drive_loss
     pct = {k: 100.0 * v / P_jet if P_jet > 0 else 0.0 for k, v in losses.items()}
     return {"omega": w, "rpm": w * 30 / math.pi, "U": U, "U_over_c": U / c if c else 0.0,
             "P_jet": P_jet, "P_bucket": P_bucket, "P_net": P_net, "losses": losses, "pct": pct,

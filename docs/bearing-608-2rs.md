@@ -1,3 +1,5 @@
+> The drive is now spur gears. The largest bearing load is the tooth force, about 53 to 60 N at peak power, not the 110 to 230 N belt load used below, so the bearing friction and life figures here are on the safe side.
+
 # 608-2RS bearings for the wheel shaft
 
 Analysis for the "SHKI 20 Pcs 608 2RS" pack (generic 608-2RS: 8 mm bore, 22 mm OD, 7 mm wide,

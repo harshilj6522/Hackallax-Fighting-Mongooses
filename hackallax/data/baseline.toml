@@ -37,13 +37,28 @@ pitch_d_mm = 200.0
 k = 0.5                   # bucket relative-velocity retention, guess for air
 exit_angle_deg = 15.0     # 165 deg bucket
 turgo_jet_angle_deg = 20.0
-belt_ratio = 5.0          # wheel : generator; 5:1 is best with the shroud (4:1 without)
+belt_ratio = 5.0          # only used when drive.type = "belt"; with gears the ratio is z_gear / z_pinion
 # Recommended bucket: see cad/pelton_bucket_drawing.png. Fewer, narrower buckets cut windage;
 # 24 still intercepts the whole jet up to U/c = 0.5.
 bucket_count = 24          # Pelton; omit to use the Tygun rule
 bucket_width_mm = 28.0     # 4.0 jet d; omit for 4.5 d
 turgo_blade_count = 22
 turgo_blade_inlet_deg = 24.3   # power-weighted compromise over the run
+
+[drive]
+type = "gears"            # "gears" (laser-cut spur pair below) or "belt" (old timing belt model)
+
+[gears]
+# Laser-cut 1/8 in aluminum, module 2, 20 deg. Pinion bolts to the wheel hub, gear carries the
+# generator spline socket. 16/96 = 6:1, chosen with the Baldor 2 hp and one 10 ohm resistor
+# (docs/electronics.md). 16/80 = 5:1 is the fallback. See docs/gears.md.
+z_pinion = 16
+z_gear = 96
+module_mm = 2.0
+pressure_angle_deg = 20.0
+plates_pinion = 3
+plates_gear = 3
+friction = 0.17           # guess, greased aluminum on aluminum
 
 [housing]
 # Enclosed wheel with a stationary PLA shroud around the bucket path (1 to 2 mm radial gap,
@@ -57,13 +72,13 @@ shroud = true
 duration_s = 30.0
 
 [generator]
-# Placeholder load model only; electronics team owns the real numbers.
+# Baldor 2 hp dyno motor (challenge spec) into one 10 ohm resistor, from docs/electronics.md.
 name = "Baldor 2 hp"
 ke_v_per_rpm = 0.0715
 kt = 0.682
 r_winding = 0.494
 t_noload = 0.48
-r_load = 20.0
+r_load = 10.0
 
 [build]
 material = "bambu_pa6_cf"    # FDM PA6-CF wheel (SLS PA12 is the alternative); key into hackallax.materials

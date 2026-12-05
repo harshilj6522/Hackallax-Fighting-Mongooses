@@ -30,3 +30,5 @@ First-pass estimates from a quasi-steady blowdown model.
   Key finding: rim hoop stress depends only on rim speed U (rho U^2); operating point depends on D x belt ratio.
   Runaway (belt or load lost) approaches a large fraction of c (~370 m/s) and bursts any printed wheel -> containment.
 - The team's main worry: minimizing losses in and around the Pelton wheel.
+
+These are the original notes. What has changed since (regulator, 5 mm throat, belt to gears, PA6-CF wheel and shroud, Baldor 2 hp with 10 ohm) is in the README design log.

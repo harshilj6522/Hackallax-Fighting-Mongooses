@@ -37,10 +37,10 @@ The design lives in `hackallax/data/baseline.toml`. Edit it (or a copy passed to
 | Wheel | Pelton, PA6-CF printed on the H2S (SLS PA12 as backup), 200 mm pitch diameter, 24 buckets 28 x 17.5 x 7 mm, 165 deg, 217.5 mm over the tips |
 | Housing | Aluminum containment band, PA6-CF shroud 1 to 2 mm off the bucket tips, open sides for the exhaust |
 | Bearings | Two 608s (seals pulled, oiled) on a stationary 8 mm rod; the pinion bolts to the wheel hub |
-| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, step-down (ratio = wheel rpm / generator rpm). Ratio waits on the generator measurement: 16/80 (5:1) for a high-Ke motor, 18/30 (5:3) for a treadmill-class motor. See `docs/gears.md`. `baseline.toml` still models the belt |
-| Generator | Brushed DC, model unknown. `simulate` uses a placeholder (E = Ke rpm, 20 ohm load) |
-| Simulated run | about 495 W average, 740 W best 1 s, peak 8,700 rpm. Old 5:1 GT3 belt loss, placeholder generator, nominal windage with the shroud. Not yet rerun with gears |
-| Gear estimate | About 740 W best 1 s for either gear option (steady state at 8,700 rpm, not a full run; see "Gears and generator matching") |
+| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, 20 deg, 3+3 plates. 16/96 teeth (6:1, wheel rpm / generator rpm), 112 mm centers, 196 mm gear OD; 16/80 (5:1) is the fallback. See `docs/gears.md` |
+| Generator | Baldor 2 hp dyno motor (CDP3590) into one 10 ohm resistor, chosen in `docs/electronics.md` |
+| Simulated run | 485 W average, 731 W best 1 s, wheel 7,530 rpm, generator 1,255 rpm, 86 V, 8.6 A (gear mesh loss 3.3%, nominal windage with the shroud). 556 / 849 W with low windage |
+| Belt for comparison | The old 5:1 belt with a 20 ohm load gave 495 / 740 W; the same ratio on gears gives 492 / 735 W |
 
 ## Design log
 
@@ -94,20 +94,25 @@ Less drag also means a faster runaway: about 15,300 rpm unloaded with nominal wi
 
 No belt is available, so the drive is a pair of spur gears cut from the 1/8 in aluminum sheet (`gears`, `docs/gears.md`). The drive is a step-down: the pinion bolts to the wheel hub and ratio means wheel rpm / generator rpm, which is how the belt ratio was used (a higher ratio let the wheel spin faster).
 
-Seen from the wheel, a brushed DC generator on a resistive load is viscous drag b = Ke² / (N² (Rw + RL)) (`generator`). The 5:1 belt result therefore fixes a target drag, about 9.9e-4 N m s (822 W shaft at 8,700 rpm, taking 740 W / 0.9), not a ratio. Which ratio works depends on the motor's Ke and Rw, which have not been measured. With typical values that are guesses, not readings:
-
-- A treadmill-class motor (26 V/krpm, 1.5 ohm) works from 1.3:1 to 2.0:1 (limits: 6,700 rpm max, 90% electrical efficiency). On 18/30 teeth (5:3) it needs about 21 ohm and runs at about 5,220 rpm, 135 V EMF (127 V at the load), 5.8 to 6.1 A and 93 to 94% efficiency.
-- The same motor at 5:1 needs about 1 ohm and loses about 60% in the winding.
-- 24 V scooter motors and 12 V hobby motors have no usable ratio.
-- 5:1 only suits a motor of about 75 V/krpm or more, which is what `simulate`'s placeholder works out to with a 20 ohm load and a guessed 1 ohm winding.
+Seen from the wheel, a brushed DC generator on a resistive load is viscous drag b = Ke² / (N² (Rw + RL)) (`generator`), so the ratio and the load resistance have to be chosen together. The challenge requires one of the four dyno motors, and `electronics` picked the Baldor 2 hp with a single 10 ohm resistor (current stays under its 10 A rating, the resistor under 1 kW). For that motor and load, 6:1 is the best ratio: 485 W average against 433 W at 5:1. The treadmill, scooter and hobby examples in `generator.py` are not allowed on the dyno and are kept only as model examples.
 
 The gears are module 2, 20 deg, in stacked plates. Lewis bending uses the Barth "cast" velocity factor (conservative for laser-cut flanks) and the 6061-T6 fatigue strength, 96.5 MPa, with the alloy unconfirmed. 16/80 on 3+3 plates (96 mm centers, 164 mm gear OD) has +67% pinion margin and 3.4% mesh loss. 18/30 on 3+3 plates (48 mm centers) has +78%, or +18% on 2+2, and 3.8% mesh loss. The mesh loss assumes a friction coefficient of 0.17, which is a guess. Contact stress is 310 to 410 MPa, above aluminum's yield, so expect flank wear; grease the mesh and inspect it between runs. A PA6-CF printed gear is a fallback only.
 
-Steady-state estimates at the 8,700 rpm best 1 s point, not full runs: 16/80 with the placeholder generator gives about 755 W (722 to 775 W for a winding of 2 to 0.5 ohm). 18/30 with the treadmill-class example gives about 740 W. Both chains are about 90% efficient from wheel shaft to load, close to the 0.9 the belt case was taken at, so the 495 W average should not move much. The full rerun with the gear loss in `simulate` is still to do.
+Full simulated runs with the gear mesh loss in `simulate` (Baldor 2 hp, nominal windage, shroud on):
+
+| Drive | Load | 30 s average | Best 1 s | Wheel / generator rpm | Peak current |
+| --- | --- | --- | --- | --- | --- |
+| Gears 16/96 (6:1) | 10 ohm | 485 W | 731 W | 7,530 / 1,255 | 8.6 A |
+| Gears 16/96, low windage | 10 ohm | 556 W | 849 W | 8,114 / 1,352 | 9.2 A |
+| Gears 16/80 (5:1) | 10 ohm | 433 W | 663 W | 5,975 / 1,195 | 8.1 A |
+| Gears 16/80 (5:1) | 20 ohm | 492 W | 735 W | 8,691 / 1,738 | 6.1 A |
+| Belt 5:1 (old model) | 20 ohm | 495 W | 739 W | 8,710 / 1,742 | 6.1 A |
+
+The gear mesh loss (3.3 to 3.4%) is about what the belt model lost, so switching to gears costs roughly 1%. The friction coefficient behind the mesh loss is a guess.
 
 ### Bearings
 
-The bronze bushings in the original notes would lose about 45 W at 10k rpm. 608 ball bearings lose about 25 W as delivered, nearly all of it seal drag, and about 5 W with the seals pulled and light oil (`bearings`). The gear tooth force is now the largest bearing load: 53 to 60 N at 822 W and 8,700 rpm, in place of belt tension. The wheel turns on the bearings around a stationary 8 mm linear rod held in rod holders, which avoids machining hardened rod.
+The bronze bushings in the original notes would lose about 45 W at 10k rpm. 608 ball bearings lose about 25 W as delivered, nearly all of it seal drag, and about 5 W with the seals pulled and light oil (`bearings`). The gear tooth force is now the largest bearing load, about 53 to 60 N at peak power, in place of belt tension (110 to 230 N), so the 608s are less loaded than before. The wheel turns on the bearings around a stationary 8 mm linear rod held in rod holders, which avoids machining hardened rod.
 
 ### Structure and safety
 
@@ -129,6 +134,7 @@ Rim hoop stress depends only on rim speed. In normal running the wheel peaks aro
 | `bearings` | 608 ball bearing friction (SKF and Palmgren models), loads, speed limits, bushing comparison |
 | `gears` | Spur gear pair geometry, Lewis bending, contact stress, mesh loss, bearing load |
 | `generator` | Brushed DC machine model, drag seen at the wheel, ratio window for a motor, load functions for `simulate` |
+| `electronics` | Dyno motor and load resistor selection, current, speed and resistor checks, R sweep, braking |
 | `simulate` | Full run from rest: blowdown, wheel, losses, inertia, generator placeholder; 30 s average and best 1 s |
 | `sweep` | Parameter sweeps over full runs |
 | `nozzle_layout` | Nozzle internal profile, position against the bucket tip circle, minimum standoff, standoff sweep, body stress, STEP |
@@ -158,6 +164,8 @@ Writes to `cad/`:
 - `nozzle.step`: nozzle body (threads not modelled; the port is the 7/16 in tap-drill bore)
 - `nozzle_layout.png`: nozzle and fitting on the wheel, nozzle section with every dimension, wheel section through the shaft and jet
 
+`cad/Pelton_Wheel.SLDPRT` is the team's SolidWorks wheel model.
+
 ## Docs
 
 - `docs/design-notes.md`: summary of the original design notes
@@ -168,5 +176,16 @@ Writes to `cad/`:
 - `docs/materials-plan.md`: which material for which part, PA6-CF wheel with SLS PA12 as backup
 - `docs/materials.md`: material comparison
 - `docs/gears.md`: gear pairs, stresses, mesh loss and matching to the generator
+- `docs/electronics.md`: dyno motor and load resistor choice, R sweep, braking
 
 Material, bearing and motor values are marked `verified = false` where they could not be checked against a datasheet or a measurement. Check them before relying on them.
+
+## Open items
+
+Measurements that would replace guesses in the model:
+
+- Hose pressure-decay test, fed to `supply.fit_restriction`, to replace the quick-connect Cd of 0.7.
+- Regulator outlet gauge reading at full flow (about 53 SCFM), for droop and dropout.
+- Bare-wheel spin-down, for windage. It sets the wheel speed and so the best ratio and load.
+- Baldor 2 hp Ke and winding resistance, checked against the spec (open-circuit volts at a known rpm, and a 4-wire resistance reading).
+- Aluminum plate alloy (6061-T6 is assumed for the gear allowable, 96.5 MPa).

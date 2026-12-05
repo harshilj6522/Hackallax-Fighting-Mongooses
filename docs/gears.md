@@ -49,17 +49,21 @@ The window allows up to 6,700 rpm (treadmill), stays inside the voltage and curr
 
 At 5:1 the same motor needs a 1 ohm load and runs at 40%. The 5:1 pair only makes sense for a motor of about 75 V/krpm or more. That is what `simulate`'s placeholder generator works out to with a 20 ohm load and a guessed 1 ohm winding.
 
-## Steady-state estimates
+## Full simulated runs
 
-These come from the operating point at the best 1 s (8,700 rpm, 822 W at the wheel). They are not full runs.
+With the gear mesh loss in `simulate`, the Baldor 2 hp dyno motor, nominal windage and the shroud on:
 
-| Case | Drive loss | Generator | Wheel shaft to load | Best 1 s |
-| --- | --- | --- | --- | --- |
-| 16/80 | 3.4% gear mesh | placeholder, Rw guessed 1 ohm (0.5 to 2), 20 ohm | 92% (88 to 94%) | about 755 W (722 to 775) |
-| 18/30 | 3.8% gear mesh | treadmill example, 21.8 ohm | 90% | about 740 W |
-| 5:1 belt (baseline) | belt model in `losses` | placeholder, 20 ohm | taken as 90% | 740 W (full run) |
+| Drive | Load | 30 s average | Best 1 s | Wheel / generator rpm | Peak current |
+| --- | --- | --- | --- | --- | --- |
+| 16/96 (6:1) | 10 ohm | 485 W | 731 W | 7,530 / 1,255 | 8.6 A |
+| 16/96, low windage | 10 ohm | 556 W | 849 W | 8,114 / 1,352 | 9.2 A |
+| 16/80 (5:1) | 10 ohm | 433 W | 663 W | 5,975 / 1,195 | 8.1 A |
+| 16/80 (5:1) | 20 ohm | 492 W | 735 W | 8,691 / 1,738 | 6.1 A |
+| 5:1 belt, old model | 20 ohm | 495 W | 739 W | 8,710 / 1,742 | 6.1 A |
 
-The full simulated run (30 s average, best 1 s, peak rpm) with the gear loss in `simulate` still needs doing.
+16/96 has the same pinion as 16/80, so its bending margin is the same. The gear grows to 196 mm OD and the centers to 112 mm, which still fits the H2S bed and the laser cutter. The baseline uses 16/96 with one 10 ohm resistor, the electronics choice.
+
+The challenge requires one of the four dyno motors, so the treadmill, scooter and hobby examples above are model examples only.
 
 ## Build notes
 

@@ -19,7 +19,7 @@ On hand:
 | Wheel hub and bearing seats | Laser-cut aluminum plates bolted through the wheel | A printed bore creeps and loosens at speed. Aluminum holds the 22 mm bearing fit. |
 | Shaft | Linear rod, held still in the rod holders (dead shaft) | The hardened rod is hard to cut or drill for a drive, so let the wheel spin on bearings around a fixed rod. |
 | Bearings | Two 608s, seals pulled, grease washed out, light oil | About 25 W of drag at 10k rpm as delivered, about 5 W cleaned and oiled. |
-| Wheel-side belt pulley | PPA-CF or PA6-CF, bolted to a hub plate | Small, stiff and dimensionally stable. |
+| Gears (16-tooth pinion, 96-tooth gear) | Laser-cut 1/8 in aluminum, 3 plates each, pinned and bolted | No belt is available; see `docs/gears.md`. |
 | Frame side plates, nozzle bracket, generator plate | 1/8 in aluminum | Flat, stiff, cut accurately. |
 | Containment band | Stacked laser-cut aluminum rings | See the containment section. |
 | Housing and shroud around the bucket path | PLA | Low stress. The shroud is worth about 70 W of run average in the model. |
@@ -84,16 +84,17 @@ Bearing prep:
 
 The rod diameter is assumed to be 8 mm, matching the 608 bore. If it's a different size, the bearing choice changes.
 
-## Belt drive
+## Gear drive
 
-Belts and pulleys aren't on the on-hand list. Buy a GT3 timing belt and print the pulleys.
+No belt is available, so the drive is a spur gear pair laser cut from the 1/8 in aluminum sheet (`docs/gears.md`).
 
-The baseline is now a 5:1 drive (the best ratio with the housing and shroud). A 24-tooth GT3 pulley on the wheel (22.9 mm pitch diameter) and a 120-tooth pulley on the generator (114.6 mm) run the belt at about 10 m/s at 8,700 rpm. The large pulley goes on the generator and carries the 6-slot spline socket.
+- 16-tooth pinion bolted to the wheel hub, 96-tooth gear carrying the generator's 6-slot spline socket. That gives 6:1 (wheel rpm / generator rpm), chosen with the Baldor 2 hp and one 10 ohm resistor.
+- Module 2, 20 deg pressure angle, 112 mm between shafts, 196 mm gear outside diameter. 16/80 (5:1, 96 mm centers) is the fallback.
+- Three plates per gear, cut in one nest so the teeth line up. Pin and bolt each stack.
+- Both shafts in the same aluminum side plates. Slot the generator mount so the center distance can be set, then lock it.
+- Grease the mesh and check the flanks between runs. Contact stress is above aluminum's yield, so expect wear.
 
-- Wheel-side pulley: PPA-CF, bolted to a hub plate. About 80 N of effective belt pull at peak, 110 to 160 N on the wheel shaft with pre-tension, which makes it the largest bearing load. Keep the pulley close to its bearing.
-- Generator-side pulley and spline socket: PA6-CF, about 4.7 N m.
-
-Direct drive on the generator's spline socket was the notes' fallback, at about 60% of the geared power.
+The tooth force, about 53 to 60 N at peak power, is now the largest load on the wheel bearings. That's less than the old belt tension.
 
 ## Air path
 
@@ -118,11 +119,11 @@ So:
 
 ## Frame and containment
 
-Make the side plates, nozzle bracket and generator mounting plate from 1/8 in aluminum. Use the slotted-hole pattern for the nozzle and belt tension.
+Make the side plates, nozzle bracket and generator mounting plate from 1/8 in aluminum. Use slotted holes for the nozzle and for setting the gear center distance.
 
 The run doesn't threaten the wheel. A runaway does:
 
-- If the belt breaks or the load goes open circuit, the wheel unloads. In the simulation it then climbs to about 8,700 rpm with high windage, 12,400 with nominal and 16,900 with low. Without windage it would reach about 37,000.
+- If a gear strips or the load goes open circuit, the wheel unloads. In the simulation it then climbs to about 8,700 rpm with high windage, 12,400 with nominal and 16,900 with low. Without windage it would reach about 37,000.
 - The structures estimate puts burst near 16,700 rpm for a PAHT-CF wheel. PA12 is weaker.
 - So with low windage a runaway reaches burst. Containment is needed.
 
@@ -152,7 +153,7 @@ Cold exhaust makes PLA more brittle, but these parts carry little load.
 
 ## Still needed or to confirm
 
-- Belt and pulleys, or the decision to run direct drive.
+- Grease for the gear mesh, dowel pins for the gear plate stacks, and the 10 ohm load resistor and 14 AWG wire (electronics side).
 - Brass or aluminum 1/4 NPT fitting for the nozzle body, and thread sealant.
 - Pressure ratings of the plastic line and connectors.
 - Rod diameter, assumed 8 mm.

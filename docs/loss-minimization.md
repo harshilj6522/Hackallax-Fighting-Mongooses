@@ -1,3 +1,5 @@
+> The drive is now laser-cut spur gears, not a belt. In the simulator the gear mesh loss (about 3.3 % of transmitted power, `GearPair.mesh_loss_fraction`, friction 0.17 guessed) replaces the belt line below; it is about the same size. The tables here were made with the earlier belt and bushing assumptions.
+
 # Loss minimization for the impulse wheel
 
 This guide covers where the jet power goes between the nozzle and the generator shaft, which losses are worth fighting, and how to measure them. All numbers come from `hackallax/losses.py`; rerun `python3 -m hackallax.losses` after changing the design. Generator losses (winding, brushes, no-load torque) are owned by the electronics side and are not included.

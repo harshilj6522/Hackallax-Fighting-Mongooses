@@ -50,7 +50,7 @@ class WheelConfig:
     k: float               # relative-velocity retention across the bucket
     exit_angle_deg: float  # beta, deflection measured from full reversal (Pelton)
     turgo_jet_angle_deg: float
-    belt_ratio: float      # wheel rpm / generator rpm
+    belt_ratio: float      # drive ratio, wheel rpm / generator rpm (set from the gear teeth when drive = gears)
     bucket_count: int | None = None          # Pelton; None = Tygun rule
     bucket_width: float | None = None        # m, Pelton bucket axial width; None = 4.5 jet d
     turgo_blade_count: int = 22
@@ -61,6 +61,27 @@ class WheelConfig:
 class HousingConfig:
     shroud: bool = False           # stationary close shroud around the bucket path
     axial_gap: float | None = 10e-3  # m, disc-to-housing gap each side; None = no housing
+
+
+@dataclass
+class DriveConfig:
+    """'belt' (timing belt loss model) or 'gears' (spur pair; ratio from the tooth counts)."""
+    type: str = "belt"
+
+
+@dataclass
+class GearsConfig:
+    z_pinion: int = 16             # on the wheel hub
+    z_gear: int = 80               # on the generator
+    module_mm: float = 2.0
+    pressure_angle_deg: float = 20.0
+    plates_pinion: int = 3
+    plates_gear: int = 3
+    friction: float = 0.17         # guess, greased aluminum on aluminum
+
+    @property
+    def ratio(self) -> float:
+        return self.z_gear / self.z_pinion
 
 
 @dataclass
@@ -96,6 +117,8 @@ class DesignConfig:
     printer: str
     extra: dict = field(default_factory=dict)
     housing: HousingConfig = field(default_factory=HousingConfig)
+    drive: DriveConfig = field(default_factory=DriveConfig)
+    gears: GearsConfig = field(default_factory=GearsConfig)
 
 
 def load_config(path: str | Path | None = None) -> DesignConfig:
@@ -103,6 +126,10 @@ def load_config(path: str | Path | None = None) -> DesignConfig:
     with open(path, "rb") as f:
         d = tomllib.load(f)
     t, s, n, w, r, g = d["tank"], d["supply"], d["nozzle"], d["wheel"], d["run"], d["generator"]
+    drive = DriveConfig(type=d.get("drive", {}).get("type", "belt"))
+    gk = {k: v for k, v in d.get("gears", {}).items() if k in GearsConfig.__dataclass_fields__}
+    gears_cfg = GearsConfig(**gk)
+    ratio = gears_cfg.ratio if drive.type == "gears" else w["belt_ratio"]
     return DesignConfig(
         tank=TankConfig(
             volume=t["volume_gal"] * gas.GALLON,
@@ -132,7 +159,7 @@ def load_config(path: str | Path | None = None) -> DesignConfig:
             k=w["k"],
             exit_angle_deg=w["exit_angle_deg"],
             turgo_jet_angle_deg=w["turgo_jet_angle_deg"],
-            belt_ratio=w["belt_ratio"],
+            belt_ratio=ratio,
             bucket_count=w.get("bucket_count"),
             bucket_width=w["bucket_width_mm"] / 1e3 if w.get("bucket_width_mm") else None,
             turgo_blade_count=w.get("turgo_blade_count", 22),
@@ -148,6 +175,8 @@ def load_config(path: str | Path | None = None) -> DesignConfig:
             axial_gap=(d["housing"]["axial_gap_mm"] / 1e3 if d.get("housing", {}).get("axial_gap_mm") is not None
                        else (10e-3 if d.get("housing", {}).get("enclosed", True) else None)),
         ),
+        drive=drive,
+        gears=gears_cfg,
     )
 
 
@@ -155,7 +184,7 @@ def notes_config(path: str | Path | None = None) -> DesignConfig:
     """The original design notes' assumptions, for checking the models against the notes.
 
     4 mm / Cd 0.8 supply restriction, no regulator, 3.5 mm throat, 6 mm design jet, Tygun
-    bucket count, 4:1 belt, no shroud.
+    bucket count, 4:1 belt, no shroud, 20 ohm load.
     """
     import dataclasses
     cfg = load_config(path)
@@ -165,4 +194,6 @@ def notes_config(path: str | Path | None = None) -> DesignConfig:
         nozzle=dataclasses.replace(cfg.nozzle, throat_d=3.5e-3, design_jet_d=6.0e-3),
         wheel=dataclasses.replace(cfg.wheel, bucket_count=None, bucket_width=None, belt_ratio=4.0),
         housing=HousingConfig(),
+        drive=DriveConfig(),
+        generator=dataclasses.replace(cfg.generator, r_load=20.0),
     )
