@@ -118,6 +118,12 @@ The bronze bushings in the original notes would lose about 45 W at 10k rpm. 608 
 
 Rim hoop stress depends only on rim speed. In normal running the wheel peaks around 6,000 to 9,000 rpm depending on drive ratio and load (`structures.check_rotor`). An unloaded runaway (a stripped gear or an open circuit) reaches 12,000 to 17,000 rpm across the windage range, and about 15,300 rpm with nominal windage and the shroud, near or above the burst estimate. So the wheel needs a containment band, and the generator must always have a fixed load connected while air is on.
 
+### Bolt-on buckets
+
+Printing the one-piece wheel takes too long, so the team asked whether individually printed buckets could be bolted to a laser-cut aluminum disc, and how. `bucket_mount` builds each bucket from the CAD cup plus a flat 6 mm tab (3.3 g in PA6-CF, 3.8 g in PLA) and checks six joints at 8,700 rpm and in runaway: two bolts radial, two tangential, two splayed back and three in a triangle on one plate, a dovetail in a slotted plate stack, and the tab clamped between two plates. On a single plate the centrifugal pull (about 240 N per bucket at 8,700 rpm) acts off the shear plane, so the tab bends and the bolts pry. The lapped layouts separate at 13,000 to 17,400 rpm in PA6-CF. Clamping the tab between two 1/8 in plates with two M4 bolts in line radially removes that, and the bucket then separates at about 25,400 rpm, limited by the cup-to-tab neck. The bolt pattern matters much less than the symmetry, because the jet force (13 to 17 N) is small next to the centrifugal pull.
+
+PLA holds at 8,700 rpm with a thin margin (SF about 2.8 at the neck) but separates at about 17,700 rpm, below the low-windage runaway, and it relaxes any bolt clamp. So the buckets are PA6-CF, printed with the tab flat, with PLA only for fit checks. The aluminum plates are lightly loaded (SF 13 at 8,700 rpm in 6061-T6, 9 in 5052-H32). Plates, bolts and buckets roughly double the rotor inertia to 3.1 g m², which costs about 11 W of 30 s average in `simulate` (474 W against 485 W). A loose bucket carries 10 J at 8,700 rpm and about 50 J at 19,500 rpm, so the containment band needs to be about 3 mm of aluminum or more. Buckets need weighing and sorting to meet G6.3. Details, tables and assumptions are in `docs/bucket-mount.md`; the STEP, plate DXF and drawing come from `cad.bucket_mount`.
+
 ## Modules
 
 | Module | Covers |
@@ -137,6 +143,7 @@ Rim hoop stress depends only on rim speed. In normal running the wheel peaks aro
 | `electronics` | Dyno motor and load resistor selection, current, speed and resistor checks, R sweep, braking |
 | `simulate` | Full run from rest: blowdown, wheel, losses, inertia, generator placeholder; 30 s average and best 1 s |
 | `sweep` | Parameter sweeps over full runs |
+| `bucket_mount` | Bolt-on buckets on an aluminum disc: bucket mass from CAD, joint checks per layout and material, separation speed, disc stress, projectile energy, balance |
 | `nozzle_layout` | Nozzle internal profile, position against the bucket tip circle, minimum standoff, standoff sweep, body stress, STEP |
 
 The generator in `simulate` is a placeholder (E = Ke rpm, I = E/(Rw+RL)). `generator.make_load_fns` builds `load_torque_fn` and `load_power_fn` for a measured motor; check them against the signature `simulate` expects before wiring them in.
@@ -164,6 +171,16 @@ Writes to `cad/`:
 - `nozzle.step`: nozzle body (threads not modelled; the port is the 7/16 in tap-drill bore)
 - `nozzle_layout.png`: nozzle and fitting on the wheel, nozzle section with every dimension, wheel section through the shaft and jet
 
+```
+python -m hackallax.cad.bucket_mount
+```
+
+Writes to `cad/`:
+
+- `bolt_on_bucket.step`: one bolt-on bucket with its tab and M4 holes, wheel frame
+- `bucket_plate.dxf`: one of the two aluminum plates for the sandwich joint (cut two)
+- `bolt_on_bucket.png`: plate layout, bucket views and the separation speeds per material
+
 `cad/Pelton_Wheel.SLDPRT` is the team's SolidWorks wheel model.
 
 ## Docs
@@ -177,6 +194,7 @@ Writes to `cad/`:
 - `docs/materials.md`: material comparison
 - `docs/gears.md`: gear pairs, stresses, mesh loss and matching to the generator
 - `docs/electronics.md`: dyno motor and load resistor choice, R sweep, braking
+- `docs/bucket-mount.md`: bolt-on buckets on an aluminum disc, layout and material choice
 
 Material, bearing and motor values are marked `verified = false` where they could not be checked against a datasheet or a measurement. Check them before relying on them.
 
@@ -189,3 +207,4 @@ Measurements that would replace guesses in the model:
 - Bare-wheel spin-down, for windage. It sets the wheel speed and so the best ratio and load.
 - Baldor 2 hp Ke and winding resistance, checked against the spec (open-circuit volts at a known rpm, and a 4-wire resistance reading).
 - Aluminum plate alloy (6061-T6 is assumed for the gear allowable, 96.5 MPa).
+- Pull test of a printed bolt-on bucket at the neck, to replace the guessed fillet Kt and strength factors in `bucket_mount`.

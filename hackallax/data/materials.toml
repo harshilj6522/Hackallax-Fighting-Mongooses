@@ -240,6 +240,22 @@ verified = false
 evidence = "typical"
 notes = "Typical handbook values."
 
+[materials.al_5052_h32]
+name = "Aluminum 5052-H32 (sheet)"
+process = "metal"
+density_kg_m3 = 2680.0
+tensile_xy_mpa = 228.0
+yield_mpa = 193.0
+modulus_xy_mpa = 70300.0
+poisson = 0.33
+elongation_xy_pct = 12.0
+max_service_c = 150.0
+print_notes = "Common laser-cut sheet alloy. Softer and weaker than 6061-T6 but bends without cracking. Fatigue strength about 117 MPa at 5e8 cycles (typical)."
+source = "https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=ma5052h32"
+verified = false
+evidence = "typical"
+notes = "Typical handbook values. Checked alongside 6061-T6 because the sheet alloy is unknown."
+
 [materials.brass_c360]
 name = "C360 free-machining brass (half hard rod)"
 process = "metal"
