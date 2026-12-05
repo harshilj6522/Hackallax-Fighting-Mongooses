@@ -1,0 +1,160 @@
+# Build list
+
+Parts plan for the impulse wheel using the materials and parts the team has on hand. Numbers come from the `hackallax` tools (baseline config, nominal losses) unless stated. The generator, load and wiring belong to the electronics side and are only mentioned where they touch the mechanical build.
+
+On hand:
+
+- Printers on demand: PA6-CF, PPA-CF, regular PLA (FDM)
+- SLS printer slot at 9 pm: PA12 only
+- Bearings (608-2RS), linear rod and rod holders, 1/4 in pneumatic connectors and plastic line
+- 1/8 in laser-cut aluminum sheet, bolts
+- Sandpaper, files
+
+## Summary of decisions
+
+| Part | Make it from | Why |
+|---|---|---|
+| Pelton wheel (disc, rim ring and buckets in one piece) | SLS PA12, 9 pm slot | Bucket cups print without supports, strength is the same in every direction, and the cup surface starts smoother than FDM. |
+| Backup wheel | PA6-CF FDM Turgo, printed flat | Turgo blades print flat with almost no support. PA6-CF has the highest in-plane strength of what's on hand. |
+| Wheel hub and bearing seats | Laser-cut aluminum plates bolted through the wheel | A printed bore creeps and loosens at speed. Aluminum holds the 22 mm bearing fit. |
+| Shaft | Linear rod, held still in the rod holders (dead shaft) | The hardened rod is hard to cut or drill for a drive, so let the wheel spin on bearings around a fixed rod. |
+| Bearings | Two 608s, seals pulled, grease washed out, light oil | About 25 W of drag at 10k rpm as delivered, about 5 W cleaned and oiled. |
+| Wheel-side belt pulley | PPA-CF or PA6-CF, bolted to a hub plate | Small, stiff and dimensionally stable. |
+| Frame side plates, nozzle bracket, generator plate | 1/8 in aluminum | Flat, stiff, cut accurately. |
+| Containment band | Stacked laser-cut aluminum rings | See the containment section. |
+| Housing and shroud around the bucket path | PLA | Low stress. The shroud is worth about 70 W of run average in the model. |
+| Jigs (nozzle alignment gauge, balancing stand parts, drill guides) | PLA | Quick and cheap. |
+| Nozzle | Brass or aluminum 1/4 NPT fitting, drilled | Sees full tank pressure. Don't print it. |
+
+## Wheel
+
+Print the Pelton in SLS PA12 in the 9 pm slot. Put two wheels in the batch if they fit, since the slot is a scheduled one-shot. Add a balancing test disc and a spare set of buckets if the wheel design allows separate buckets.
+
+Baseline geometry from `geometry.design_pelton` (200 mm pitch, 6 mm jet):
+
+- 32 buckets (Tygun gives 31.7). The check that the jet never slips between buckets only needs 14 at the start and 24 at U/c 0.5, so 32 has margin.
+- Bucket width 27 mm, radial length 15 mm, depth 6 mm, notch about 7 mm.
+- Overall diameter 215 mm.
+- If the throat goes to 4.0 mm (see the air path section), the jet is about 7 mm. Rerun `geometry.design_pelton` with `jet_d = 7e-3`; the buckets grow about 15%.
+
+Strength:
+
+- The simulated run peaks at about 7,000 to 8,000 rpm (U = 74 to 86 m/s).
+- Allowable rim speed at a safety factor of 3, conditioned: about 110 m/s for SLS PA12 and 119 m/s for PA6-CF.
+- Both materials cover normal running. They don't cover a runaway (see containment).
+- PPA-CF is not in the material database yet. Add its datasheet values to `hackallax/data/materials.toml` before using it for the wheel.
+
+Finish:
+
+- Sand the inside of each bucket cup and the splitter ridge. Smoother cups raise the bucket's velocity retention factor k. The loss model puts this at roughly 25 W of run average for sanded FDM; SLS starts smoother, so expect less.
+- Keep the splitter ridge sharp and centred.
+- Balance on the rod before the first run. ISO G6.3 at these speeds allows only about 0.02 g at the rim. Remove material at the heavy spot with sandpaper or a file on the back of the rim, not inside the buckets.
+
+## Rotating assembly (dead shaft)
+
+Clamp the linear rod still in two rod holders bolted to the aluminum side plates. The wheel, its aluminum hub plates and the pulley turn together on two 608 bearings riding on the rod.
+
+Bearing seat:
+
+- On each side of the wheel, one 1/8 in plate with a 22 mm bore holds the bearing outer ring.
+- A second plate with an 18 to 19 mm hole behind it acts as the shoulder.
+- Two plates are 6.35 mm thick against the 7 mm bearing width, so the bearing stands 0.65 mm proud. That's fine.
+
+Fits:
+
+- Laser-cut holes come out slightly tapered and off-size. Ask for the 22 mm bores about 0.1 to 0.2 mm under size, then file or sand to a light press or snug push fit. Retaining compound (Loctite 641 or similar) is the fallback if a bore comes out loose.
+- The rod is normally ground h6, which gives a slip fit in the 608 inner ring. That's fine for a stationary shaft.
+
+Axial location and preload:
+
+- Put a spacer tube or printed sleeve between each rod holder and the bearing inner ring.
+- A light wave washer or a few thin shims on one side gives 10 to 20 N of preload. The wheel-side bearing is lightly loaded enough to skid at 10k rpm without it.
+
+Mounting the wheel:
+
+- Through-bolt the hub plates, the printed wheel disc and the pulley with at least four bolts on a circle of about 22 mm radius or larger.
+- Don't rely on any press fit into the plastic.
+
+Bearing prep:
+
+- Pull both seals (or keep one on the outboard side), flush with IPA or naphtha, and oil with a light spindle or machine oil.
+- Spin-down test the batch of 20 and keep the two with the lowest drag. The procedure is in `bearing-608-2rs.md`.
+
+The rod diameter is assumed to be 8 mm, matching the 608 bore. If it's a different size, the bearing choice changes.
+
+## Belt drive
+
+Belts and pulleys aren't on the on-hand list. The 4:1 drive needs a timing belt and a pulley pair, or a decision to run direct drive.
+
+The loss guide recommends a 3 mm pitch GT or HTD belt with a 24 to 30 tooth pulley on the wheel. That runs the belt at about 12 m/s at 9,600 rpm. The large pulley goes on the generator.
+
+The wheel-side pulley can be printed in PPA-CF or PA6-CF and bolted to a hub plate. Belt tension puts about 180 to 230 N on the wheel shaft, which makes it the largest bearing load. Keep the pulley close to its bearing.
+
+Direct drive on the generator's spline socket was the notes' fallback, at about 60% of the geared power.
+
+## Air path
+
+The quick-connect's 5 mm bore is the narrowest point at the tank side. Anything narrower downstream becomes the new choke and costs power.
+
+Simulated run, nominal losses, 20 ohm placeholder load:
+
+| Air path | Throat 3.5 mm avg / best 1 s | Throat 4.0 mm avg / best 1 s |
+|---|---|---|
+| Quick-connect straight into the nozzle | 379 / 760 W | 410 / 915 W |
+| Quick-connect plus 1/4 in OD plastic line (about 4.3 mm ID) | 330 / 633 W | 338 / 696 W |
+| Quick-connect plus 6 mm ID line | 365 / 723 W | 390 / 850 W |
+
+So:
+
+- Screw the nozzle body directly onto the inlet fitting with no plastic line in between. If a line is needed to reach the wheel, use the largest bore available and keep it short.
+- A 4.0 mm throat beats 3.5 mm by about 30 W average and 150 W peak on the direct connection.
+- Check the pressure rating printed on the plastic line and on any push-to-connect fittings before using them. Many polyurethane 1/4 in lines and push-to-connect fittings are rated below the 225 psig tank pressure. Nylon tubing is usually rated higher, but read the label.
+- The nozzle sees full tank pressure. Make it from a brass or aluminum 1/4 NPT fitting, such as a male pipe plug or a nipple with a cap. Drill the throat (3.5 or 4.0 mm) on a drill press so it's straight and centred, then lightly chamfer the inlet side. Use thread sealant on the NPT.
+- The nozzle bracket is 1/8 in aluminum with slotted holes for about 2 mm of axial adjustment, so the jet can be set on the splitter ridge.
+- Keep the nozzle tip 10 to 15 mm from the buckets.
+
+## Frame and containment
+
+Make the side plates, nozzle bracket and generator mounting plate from 1/8 in aluminum. Use the slotted-hole pattern for the nozzle and belt tension.
+
+The run doesn't threaten the wheel. A runaway does:
+
+- If the belt breaks or the load goes open circuit, the wheel unloads. In the simulation it then climbs to about 8,700 rpm with high windage, 12,400 with nominal and 16,900 with low. Without windage it would reach about 37,000.
+- The structures estimate puts burst near 16,700 rpm for a PAHT-CF wheel. PA12 is weaker.
+- So with low windage a runaway reaches burst. Containment is needed.
+
+A single 1/8 in sheet is far too thin. The burst estimate wants about 12 mm of 6061 in the radial direction.
+
+What works with what's on hand:
+
+- Laser-cut rings stacked axially and bolted together, about 15 mm wide radially. Nine rings give a band about 28 mm tall, enough to cover the wheel and bucket width.
+- The ring wall is set by the cut width, not by the sheet thickness. Confirm the alloy; 5052 is common for laser cutting and is a little weaker than 6061.
+- This is a rough energy estimate, so treat it as a minimum.
+- Ask the electronics side never to leave the generator open circuit while the air is on. A dump resistor across the output does that.
+
+Keep people out of the plane of the wheel during every spin test.
+
+## PLA parts
+
+- Housing walls and the stationary shroud that closes around the bucket path. Aim for a 1 to 2 mm radial gap.
+- Exhaust vents of about 35 cm² total, so exhaust air leaves instead of recirculating into the buckets.
+- Nozzle alignment gauge (a plug that sits in a bucket and shows the splitter line), balancing stand parts, and drill guides for the hub-plate bolt pattern.
+
+Cold exhaust makes PLA more brittle, but these parts carry little load.
+
+## Finishing
+
+- **Sandpaper:** bucket cups, the splitter ridge, the PLA shroud inner face, and balancing.
+- **Files:** bearing bores in the aluminum plates, deburring every laser-cut edge, and slot cleanup.
+
+## Still needed or to confirm
+
+- Belt and pulleys, or the decision to run direct drive.
+- Brass or aluminum 1/4 NPT fitting for the nozzle body, and thread sealant.
+- Pressure ratings of the plastic line and connectors.
+- Rod diameter, assumed 8 mm.
+- Wave washer or shims for bearing preload, spacer tubes, IPA, light oil.
+- Optional retaining compound for the bearing bores.
+- PPA-CF datasheet values for the material database.
+- Aluminum alloy of the laser-cut sheet.
+- Generator armature inertia (electronics side). It changes spin-up time and the best 1 s window.

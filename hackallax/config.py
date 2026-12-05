@@ -1,0 +1,128 @@
+"""Design configuration: loads `data/baseline.toml` into nested dataclasses.
+
+Every number from the design notes lives in the TOML so a re-run after measuring the
+hose is one edit. Use `load_config()` for the baseline or `load_config(path)` for a copy.
+Values in the TOML are in the units named in their keys and converted to SI here.
+"""
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import gas
+
+DATA_DIR = Path(__file__).parent / "data"
+
+
+@dataclass
+class TankConfig:
+    volume: float          # m^3
+    p0: float              # Pa abs at start of run
+    T0: float              # K
+    polytropic_n: float    # 1.0 isothermal .. 1.4 adiabatic
+
+
+@dataclass
+class SupplyConfig:
+    restriction_d: float   # m, equivalent orifice diameter of hose + quick-disconnects
+    restriction_cd: float
+
+
+@dataclass
+class NozzleConfig:
+    throat_d: float        # m
+    ke_efficiency: float   # fraction of ideal jet kinetic energy actually delivered
+    design_jet_d: float    # m, jet diameter used for bucket sizing
+    standoff: float        # m, nozzle tip to bucket distance
+    count: int = 1
+    cd: float = 0.95       # throat discharge coefficient
+    exit_d: float | None = None  # m, diverging-section exit; None = converging only
+
+
+@dataclass
+class WheelConfig:
+    type: str              # "pelton" or "turgo"
+    pitch_d: float         # m
+    k: float               # relative-velocity retention across the bucket
+    exit_angle_deg: float  # beta, deflection measured from full reversal (Pelton)
+    turgo_jet_angle_deg: float
+    belt_ratio: float      # wheel rpm / generator rpm
+    bucket_count: int | None = None          # Pelton; None = Tygun rule
+    turgo_blade_count: int = 22
+    turgo_blade_inlet_deg: float | None = 24.3  # None = blade always matched (unphysical runaway)
+
+
+@dataclass
+class RunConfig:
+    duration: float        # s
+    p_ambient: float       # Pa
+
+
+@dataclass
+class GeneratorConfig:
+    """Minimal load model so the mechanical side can be simulated.
+
+    The electronics team owns the real generator / load design; this is just
+    E = Ke*rpm, I = E/(R_w+R_L), T = Kt*I + T_nl.
+    """
+    name: str
+    ke_v_per_rpm: float
+    kt: float
+    r_winding: float
+    t_noload: float
+    r_load: float
+
+
+@dataclass
+class DesignConfig:
+    tank: TankConfig
+    supply: SupplyConfig
+    nozzle: NozzleConfig
+    wheel: WheelConfig
+    run: RunConfig
+    generator: GeneratorConfig
+    material: str
+    printer: str
+    extra: dict = field(default_factory=dict)
+
+
+def load_config(path: str | Path | None = None) -> DesignConfig:
+    path = Path(path) if path else DATA_DIR / "baseline.toml"
+    with open(path, "rb") as f:
+        d = tomllib.load(f)
+    t, s, n, w, r, g = d["tank"], d["supply"], d["nozzle"], d["wheel"], d["run"], d["generator"]
+    return DesignConfig(
+        tank=TankConfig(
+            volume=t["volume_gal"] * gas.GALLON,
+            p0=gas.psig_to_pa(t["p0_psig"]),
+            T0=t["T0_K"],
+            polytropic_n=t["polytropic_n"],
+        ),
+        supply=SupplyConfig(restriction_d=s["restriction_d_mm"] / 1e3, restriction_cd=s["restriction_cd"]),
+        nozzle=NozzleConfig(
+            throat_d=n["throat_d_mm"] / 1e3,
+            ke_efficiency=n["ke_efficiency"],
+            design_jet_d=n["design_jet_d_mm"] / 1e3,
+            standoff=n["standoff_mm"] / 1e3,
+            count=n.get("count", 1),
+            cd=n.get("cd", 0.95),
+            exit_d=n["exit_d_mm"] / 1e3 if n.get("exit_d_mm") else None,
+        ),
+        wheel=WheelConfig(
+            type=w["type"],
+            pitch_d=w["pitch_d_mm"] / 1e3,
+            k=w["k"],
+            exit_angle_deg=w["exit_angle_deg"],
+            turgo_jet_angle_deg=w["turgo_jet_angle_deg"],
+            belt_ratio=w["belt_ratio"],
+            bucket_count=w.get("bucket_count"),
+            turgo_blade_count=w.get("turgo_blade_count", 22),
+            turgo_blade_inlet_deg=w.get("turgo_blade_inlet_deg", 24.3),
+        ),
+        run=RunConfig(duration=r["duration_s"], p_ambient=r.get("p_ambient_pa", gas.P_ATM)),
+        generator=GeneratorConfig(**g),
+        material=d["build"]["material"],
+        printer=d["build"]["printer"],
+        extra=d.get("extra", {}),
+    )

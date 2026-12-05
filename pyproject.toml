@@ -1,0 +1,22 @@
+[project]
+name = "hackallax"
+version = "0.1.0"
+description = "Sizing and simulation tools for the Hackallax compressed-air impulse wheel"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "matplotlib"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["hackallax", "hackallax.tests"]
+
+[tool.setuptools.package-data]
+hackallax = ["data/*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["hackallax/tests"]

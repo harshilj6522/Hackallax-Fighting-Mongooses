@@ -1,0 +1,53 @@
+# Hackallax baseline design, from the design notes. Units are in the key names.
+# Re-run after measuring the hose: change supply.restriction_d_mm / restriction_cd.
+
+[tank]
+volume_gal = 15.0
+p0_psig = 225.0
+T0_K = 293.0
+polytropic_n = 1.25
+
+[supply]
+# 1/4 in hose + 1/4 in industrial quick-disconnects, modeled as one equivalent orifice.
+# Smallest bore measured: 5 mm through the quick-connect (the 1/4 NPT thread opens to 8 mm).
+# Cd 0.7 is a guess covering the QD poppet valve and hose friction; fit it with
+# supply.fit_restriction once a pressure-decay or flow measurement exists.
+# (Earlier estimate before measuring: 4.0 mm, Cd 0.8.)
+restriction_d_mm = 5.0
+restriction_cd = 0.7
+
+[nozzle]
+throat_d_mm = 3.5
+ke_efficiency = 0.70      # 70% of ideal jet kinetic energy, converging nozzle
+design_jet_d_mm = 6.0
+standoff_mm = 12.0
+count = 1
+cd = 0.95
+# exit_d_mm = 4.7          # diverging section exit; omit for converging only
+
+[wheel]
+type = "pelton"           # or "turgo"
+pitch_d_mm = 200.0
+k = 0.5                   # bucket relative-velocity retention, guess for air
+exit_angle_deg = 15.0     # 165 deg bucket
+turgo_jet_angle_deg = 20.0
+belt_ratio = 4.0          # wheel : generator
+# bucket_count = 32       # Pelton; omit to use the Tygun rule
+turgo_blade_count = 22
+turgo_blade_inlet_deg = 24.3   # power-weighted compromise over the run
+
+[run]
+duration_s = 30.0
+
+[generator]
+# Placeholder load model only; electronics team owns the real numbers.
+name = "Baldor 2 hp"
+ke_v_per_rpm = 0.0715
+kt = 0.682
+r_winding = 0.494
+t_noload = 0.48
+r_load = 20.0
+
+[build]
+material = "bambu_paht_cf"   # key into hackallax.materials
+printer = "bambu_x1c"        # key into hackallax.materials printer table

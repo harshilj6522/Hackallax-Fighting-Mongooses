@@ -1,0 +1,385 @@
+# Hackallax material and printer database.
+#
+# Units are in the key names. Missing keys mean "unknown" (None in Python).
+#
+# Provenance fields, read these before trusting a number:
+#   source     URL of the technical data sheet (TDS) the numbers should come from.
+#   verified   true only if the number was read from that source document in the session
+#              that wrote it. No entry is verified yet: when this file was written the
+#              session's network blocked cdn.shopify.com, bambulab.com and the HP/EOS hosts,
+#              so the TDS PDFs themselves could not be opened.
+#   evidence   "tds-excerpt": values were read from web-search excerpts quoting the TDS
+#              (or a third-party copy of it). Likely right, but check against the PDF.
+#              "typical": handbook-typical values, not checked against any source.
+#   unverified_fields  fields in a "tds-excerpt" entry that are typical guesses, not from
+#              the excerpt.
+#
+# FDM strengths are for Bambu's ISO 527 printed specimens. The Bambu nylon TDS state
+# "all the specimens were annealed and dried at 80 C for 12 h before testing", so those
+# are dry, annealed, ideal-print values. Moisture factors below are typical assumptions.
+
+# ---------------------------------------------------------------------------
+# FDM filaments (Bambu Lab)
+# ---------------------------------------------------------------------------
+
+[materials.bambu_paht_cf]
+name = "Bambu PAHT-CF (PA12-based high-temp nylon, carbon filled)"
+process = "fdm"
+density_kg_m3 = 1060.0
+tensile_xy_mpa = 88.0        # 88 +/- 7, ISO 527. Some retailer copies say 92 +/- 7.
+tensile_z_mpa = 64.0         # 64 +/- 3
+modulus_xy_mpa = 3860.0      # 3860 +/- 230
+modulus_z_mpa = 2180.0       # 2180 +/- 130
+poisson = 0.38
+elongation_xy_pct = 10.4
+elongation_z_pct = 5.2
+hdt_045_c = 194.0
+hdt_18_c = 170.0
+max_service_c = 150.0
+conditioned_strength_factor = 0.85
+conditioned_modulus_factor = 0.80
+print_notes = "Dry 80 C for 8-12 h before printing (store page says 8 h, TDS specimens 12 h); print from a dry box. Hardened steel nozzle required (carbon fiber). Enclosed printer, warm chamber, textured PEI plate with glue. Nozzle about 260-290 C (check the spool label). Anneal finished parts like the TDS specimens: 80 C for 12 h."
+cost_note = "Roughly 2x the price of PLA per kg."
+source = "https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PAHT-CF_Technical_Data_Sheet.pdf"
+verified = false
+evidence = "tds-excerpt"
+unverified_fields = ["density_kg_m3", "poisson", "max_service_c", "conditioned_strength_factor", "conditioned_modulus_factor"]
+notes = "Strength, modulus, elongation, HDT from search excerpts of the Bambu TDS (copy also at uwaterloo.ca, v2). Density not found; 1060 is a typical guess for PA12-CF. PA12 base absorbs less water than PA6, so the conditioned knockdown is milder."
+
+[materials.bambu_pa6_cf]
+name = "Bambu PA6-CF (nylon 6, carbon filled)"
+process = "fdm"
+density_kg_m3 = 1090.0
+tensile_xy_mpa = 102.0       # 102 +/- 7
+tensile_z_mpa = 48.0         # 48 +/- 6 (from a third-party copy of the TDS)
+modulus_xy_mpa = 4430.0      # 4430 +/- 310
+modulus_z_mpa = 2170.0       # 2170 +/- 230
+poisson = 0.38
+hdt_045_c = 186.0
+hdt_18_c = 164.0
+max_service_c = 150.0
+conditioned_strength_factor = 0.65
+conditioned_modulus_factor = 0.55
+print_notes = "Very moisture sensitive: dry 80 C for 10-12 h and print from a dry box. Hardened steel nozzle required. Enclosure required (warps). Anneal 80 C 12 h like the TDS specimens."
+source = "https://polyalkemi.no/wp-content/uploads/2024/01/Bambu_PA6-CF_Technical_Data_Sheet-v2.pdf"
+verified = false
+evidence = "tds-excerpt"
+unverified_fields = ["poisson", "max_service_c", "conditioned_strength_factor", "conditioned_modulus_factor"]
+notes = "Density 1.09 g/cm3 and drying 80 C 10 h from the Bambu store page excerpt. Highest XY strength of the list but Z is under half of XY, and PA6 loses a lot of strength and stiffness once it takes up water."
+
+[materials.bambu_pa6_gf]
+name = "Bambu PA6-GF (nylon 6, glass filled)"
+process = "fdm"
+density_kg_m3 = 1140.0
+tensile_xy_mpa = 75.0        # 75 +/- 6
+tensile_z_mpa = 27.0         # 27 +/- 5
+modulus_xy_mpa = 2850.0      # 2850 +/- 260
+modulus_z_mpa = 1950.0       # 1950 +/- 210
+poisson = 0.38
+elongation_xy_pct = 3.9
+hdt_045_c = 182.0
+max_service_c = 150.0
+conditioned_strength_factor = 0.65
+conditioned_modulus_factor = 0.55
+print_notes = "Dry 80 C for about 12 h, print from a dry box. Hardened steel nozzle required (glass is more abrasive than carbon). Enclosure required."
+source = "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/886/product_id/2694"
+verified = false
+evidence = "tds-excerpt"
+unverified_fields = ["poisson", "max_service_c", "conditioned_strength_factor", "conditioned_modulus_factor"]
+notes = "Values from search excerpts of a third-party copy of the Bambu TDS v1.0. Weak in Z (27 MPa)."
+
+[materials.bambu_pla_basic]
+name = "Bambu PLA Basic"
+process = "fdm"
+density_kg_m3 = 1240.0
+tensile_xy_mpa = 39.0        # 39 +/- 2
+tensile_z_mpa = 35.0         # 35 +/- 3
+modulus_xy_mpa = 2580.0      # third-party copy of the TDS
+poisson = 0.36
+hdt_045_c = 57.0
+max_service_c = 50.0
+conditioned_strength_factor = 1.0
+conditioned_modulus_factor = 1.0
+print_notes = "No drying needed for fresh spool (50-55 C for 8 h if it strings). Open-frame printers fine. Softens near 55 C: do not leave a PLA wheel in a hot car."
+source = "https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PLA_Basic_Technical_Data_Sheet.pdf"
+verified = false
+evidence = "tds-excerpt"
+unverified_fields = ["poisson", "max_service_c"]
+notes = "Fine for fit checks and mock-ups. Brittle and creeps; not recommended for a spinning wheel."
+
+[materials.bambu_petg_hf]
+name = "Bambu PETG HF"
+process = "fdm"
+density_kg_m3 = 1280.0
+tensile_xy_mpa = 34.0        # 34 +/- 4
+tensile_z_mpa = 23.0         # 23 +/- 4
+modulus_xy_mpa = 1810.0      # 1810 +/- 190
+modulus_z_mpa = 1540.0       # 1540 +/- 130
+poisson = 0.38
+hdt_045_c = 69.0
+hdt_18_c = 62.0
+max_service_c = 60.0
+conditioned_strength_factor = 1.0
+conditioned_modulus_factor = 1.0
+print_notes = "Dry 65 C for 8 h if stored open. Brass or stainless nozzle is fine. No enclosure needed."
+source = "https://device.report/m/786f742fa054b8cdfea6c523800949d26b5fa3639447ef2cc6199ea0b27ad72e.pdf"
+verified = false
+evidence = "tds-excerpt"
+unverified_fields = ["poisson", "max_service_c"]
+notes = "HDT from a third-party copy of the TDS. Tough but low strength."
+
+[materials.bambu_pc]
+name = "Bambu PC (polycarbonate)"
+process = "fdm"
+density_kg_m3 = 1200.0
+tensile_xy_mpa = 55.0        # 55 +/- 4, direction not stated in the listing
+tensile_z_mpa = 35.0         # typical guess, no Bambu Z value found
+modulus_xy_mpa = 2100.0      # typical guess (bending modulus listed 2310 +/- 70)
+modulus_z_mpa = 1900.0       # typical guess
+poisson = 0.37
+elongation_xy_pct = 3.8
+hdt_045_c = 117.0            # load not stated in the listing
+max_service_c = 100.0
+conditioned_strength_factor = 0.95
+conditioned_modulus_factor = 0.95
+print_notes = "Dry 70-80 C for 8 h. Enclosure required, high bed temperature. Warps on large flat parts."
+source = "https://www.matterhackers.com/store/l/bambu-lab-pc-filament-175mm-1kg/sk/MW2UAM7T"
+verified = false
+evidence = "tds-excerpt"
+unverified_fields = ["tensile_z_mpa", "modulus_xy_mpa", "modulus_z_mpa", "poisson", "max_service_c", "conditioned_strength_factor", "conditioned_modulus_factor"]
+notes = "Only a retailer listing of Bambu PC values was found, not the Bambu TDS. Z strength and modulus are guesses."
+
+# ---------------------------------------------------------------------------
+# SLS / MJF powder bed (outsourced)
+# ---------------------------------------------------------------------------
+
+[materials.hp_mjf_pa12]
+name = "HP MJF PA12 (HP 3D High Reusability PA 12)"
+process = "sls"
+density_kg_m3 = 1010.0
+tensile_xy_mpa = 48.0
+tensile_z_mpa = 48.0
+modulus_xy_mpa = 1700.0
+modulus_z_mpa = 1800.0
+poisson = 0.40
+elongation_xy_pct = 20.0
+elongation_z_pct = 15.0
+hdt_045_c = 175.0
+hdt_18_c = 95.0
+max_service_c = 120.0
+conditioned_strength_factor = 0.90
+conditioned_modulus_factor = 0.85
+print_notes = "Outsourced (service bureau). Nearly isotropic. Order dyed black or vapor-smoothed for a smoother bucket surface."
+source = "https://proto3000.com/wp-content/uploads/2021/07/Proto3000_HP-PA12-material-datasheet-1.pdf"
+verified = false
+evidence = "tds-excerpt"
+unverified_fields = ["hdt_045_c", "hdt_18_c", "poisson", "max_service_c", "conditioned_strength_factor", "conditioned_modulus_factor"]
+notes = "Strength, modulus, elongation, density from search excerpts of HP fact-sheet copies (ASTM D638). HDT copies disagree (173/121 C in one, 175/95 C typical); treat HDT as unverified. Density matches the design notes (1010)."
+
+[materials.eos_pa2200]
+name = "EOS PA 2200 (SLS PA12)"
+process = "sls"
+density_kg_m3 = 930.0
+tensile_xy_mpa = 48.0
+tensile_z_mpa = 42.0         # typical guess; variants list 38-50 MPa in Z
+modulus_xy_mpa = 1700.0
+modulus_z_mpa = 1600.0
+poisson = 0.40
+elongation_xy_pct = 18.0
+elongation_z_pct = 4.0
+max_service_c = 110.0
+conditioned_strength_factor = 0.90
+conditioned_modulus_factor = 0.85
+print_notes = "Outsourced. Z elongation is low (about 4 %), so loads across layers are brittle."
+source = "https://www.eos.info/polymer-solutions/polymer-materials/data-sheets/mds-pa-2200"
+verified = false
+evidence = "tds-excerpt"
+unverified_fields = ["tensile_z_mpa", "modulus_z_mpa", "poisson", "max_service_c", "conditioned_strength_factor", "conditioned_modulus_factor"]
+notes = "Values vary by PA 2200 variant (Balance, Performance, Speed, Top Speed). Check the sheet for the variant the bureau uses."
+
+# ---------------------------------------------------------------------------
+# Metals and stock plastics (typical handbook values)
+# ---------------------------------------------------------------------------
+
+[materials.al_6061_t6]
+name = "Aluminum 6061-T6"
+process = "metal"
+density_kg_m3 = 2700.0
+tensile_xy_mpa = 310.0
+yield_mpa = 276.0
+modulus_xy_mpa = 68900.0
+poisson = 0.33
+elongation_xy_pct = 12.0
+max_service_c = 150.0
+print_notes = "Hub, nozzle body, containment band. Machines well."
+source = "https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=ma6061t6"
+verified = false
+evidence = "typical"
+notes = "Typical handbook values."
+
+[materials.brass_c360]
+name = "C360 free-machining brass (half hard rod)"
+process = "metal"
+density_kg_m3 = 8500.0
+tensile_xy_mpa = 385.0
+yield_mpa = 310.0
+modulus_xy_mpa = 97000.0
+poisson = 0.31
+elongation_xy_pct = 25.0
+max_service_c = 200.0
+print_notes = "Nozzle. Machines very well, small throats drill and ream cleanly, resists erosion better than aluminum."
+source = "https://www.copper.org/resources/properties/db/"
+verified = false
+evidence = "typical"
+notes = "Typical values for H02 rod; annealed rod has much lower yield."
+
+[materials.bronze_sae660]
+name = "SAE 660 / C93200 bearing bronze"
+process = "metal"
+density_kg_m3 = 8930.0
+tensile_xy_mpa = 240.0
+yield_mpa = 125.0
+modulus_xy_mpa = 100000.0
+poisson = 0.34
+elongation_xy_pct = 20.0
+max_service_c = 200.0
+print_notes = "Plain bushings. Sintered oil-impregnated bronze (SAE 841, Oilite) is an off-the-shelf alternative."
+source = "https://www.copper.org/resources/properties/db/"
+verified = false
+evidence = "typical"
+notes = "Typical cast values."
+
+[materials.pom_delrin]
+name = "POM homopolymer (Delrin 150)"
+process = "metal"            # treated as an isotropic stock material (not printed)
+density_kg_m3 = 1420.0
+tensile_xy_mpa = 70.0
+modulus_xy_mpa = 3100.0
+poisson = 0.35
+elongation_xy_pct = 30.0
+hdt_18_c = 110.0
+max_service_c = 90.0
+conditioned_strength_factor = 1.0
+conditioned_modulus_factor = 1.0
+print_notes = "Machined stock. Low friction, dimensionally stable, hard to bond. Good for spacers and a thrust washer at low load."
+source = "https://www.delrin.com/en/products/delrin-150.html"
+verified = false
+evidence = "typical"
+notes = "Typical values; tensile is yield strength."
+
+[materials.ptfe]
+name = "PTFE (virgin)"
+process = "metal"            # isotropic stock material
+density_kg_m3 = 2170.0
+tensile_xy_mpa = 25.0
+modulus_xy_mpa = 500.0
+poisson = 0.46
+elongation_xy_pct = 300.0
+max_service_c = 260.0
+print_notes = "Thrust washer facing for the Turgo. Creeps (cold flows) under load; keep contact pressure low."
+source = "https://www.matweb.com/search/DataSheet.aspx?MatGUID=4d14eac958e5401a8fd152e1261b6843"
+verified = false
+evidence = "typical"
+notes = "Typical values."
+
+[materials.steel_1018]
+name = "1018 cold drawn steel (or O1 drill rod for a hardened shaft)"
+process = "metal"
+density_kg_m3 = 7870.0
+tensile_xy_mpa = 440.0
+yield_mpa = 370.0
+modulus_xy_mpa = 205000.0
+poisson = 0.29
+elongation_xy_pct = 15.0
+max_service_c = 300.0
+print_notes = "Shaft. Ground and polished drill rod gives a better journal finish and size than 1018 bar."
+source = "https://www.matweb.com/search/DataSheet.aspx?MatGUID=3a9cc570fbb24d119f08db22a53e2421"
+verified = false
+evidence = "typical"
+notes = "Typical cold drawn values. Also used as mild steel for containment estimates."
+
+[materials.pc_sheet]
+name = "Polycarbonate sheet (Lexan / Makrolon)"
+process = "metal"            # isotropic stock sheet
+density_kg_m3 = 1200.0
+tensile_xy_mpa = 65.0
+modulus_xy_mpa = 2350.0
+poisson = 0.37
+elongation_xy_pct = 110.0
+hdt_18_c = 130.0
+max_service_c = 115.0
+print_notes = "Clear guard/containment window. Very ductile at room temperature."
+source = "https://www.matweb.com/search/DataSheet.aspx?MatGUID=84b257896b674f93a39596d00d999d77"
+verified = false
+evidence = "typical"
+notes = "Typical values."
+
+# ---------------------------------------------------------------------------
+# Printers. Build volume W x D x H in mm.
+# ---------------------------------------------------------------------------
+
+[printers.bambu_x1c]
+name = "Bambu Lab X1 Carbon"
+build_x_mm = 256.0
+build_y_mm = 256.0
+build_z_mm = 256.0
+enclosed = true
+stock_hardened_nozzle = true
+source = "https://wiki.bambulab.com/en/knowledge-sharing/print-volume-limitations"
+verified = false
+notes = "Volume from a search excerpt of the Bambu wiki (X1, P1 and A1 series share 256 mm)."
+
+[printers.bambu_p1s]
+name = "Bambu Lab P1S"
+build_x_mm = 256.0
+build_y_mm = 256.0
+build_z_mm = 256.0
+enclosed = true
+stock_hardened_nozzle = false
+source = "https://wiki.bambulab.com/en/knowledge-sharing/print-volume-limitations"
+verified = false
+notes = "Ships with a stainless nozzle; fit a hardened steel nozzle/hotend before printing CF/GF."
+
+[printers.bambu_p1p]
+name = "Bambu Lab P1P"
+build_x_mm = 256.0
+build_y_mm = 256.0
+build_z_mm = 256.0
+enclosed = false
+stock_hardened_nozzle = false
+source = "https://wiki.bambulab.com/en/knowledge-sharing/print-volume-limitations"
+verified = false
+notes = "Open frame: poor for nylon unless an enclosure is added."
+
+[printers.bambu_a1]
+name = "Bambu Lab A1"
+build_x_mm = 256.0
+build_y_mm = 256.0
+build_z_mm = 256.0
+enclosed = false
+stock_hardened_nozzle = false
+source = "https://wiki.bambulab.com/en/knowledge-sharing/print-volume-limitations"
+verified = false
+notes = "Open bed slinger: not suited to a large flat nylon part."
+
+[printers.bambu_a1_mini]
+name = "Bambu Lab A1 mini"
+build_x_mm = 180.0
+build_y_mm = 180.0
+build_z_mm = 180.0
+enclosed = false
+stock_hardened_nozzle = false
+source = "https://bambulab.com/en/a1-mini/tech-specs"
+verified = false
+notes = "Too small for a 200 mm wheel."
+
+[printers.bambu_h2d]
+name = "Bambu Lab H2D"
+build_x_mm = 325.0
+build_y_mm = 320.0
+build_z_mm = 325.0
+enclosed = true
+stock_hardened_nozzle = true
+source = "https://bambulab.com/en/h2d"
+verified = false
+notes = "Sources disagree: 350 x 320 is the combined two-nozzle area; single-nozzle printing is 325 x 320 and both nozzles 300 x 320. The single-nozzle value is used here."
