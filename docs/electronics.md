@@ -19,7 +19,7 @@ The load is now a single resistor, 1 ohm or 10 ohm, so it can be swapped quickly
 |---|---|
 | Motor | Baldor 2 hp (CDP3590) |
 | Load | one 10 ohm resistor |
-| Drive ratio | 6:1 if the gear pair allows it (16/96), otherwise 5:1 (16/80) |
+| Drive ratio | 6.06:1 (16/97 gears), 5:1 (17/86) as fallback |
 | Score at 6:1 | 487 W average, 734 W best 1 s (558 W average at low windage) |
 | Score at 5:1 | 435 W average, 667 W best 1 s |
 | Peak current at 6:1 | 8.6 A of 10 A |
@@ -102,4 +102,4 @@ With the load opened at 5 s and low windage, the wheel passes the burst margin (
 - The generator model has no armature inductance or brush drop.
 - The 1.5 margin on the burst estimate is a choice, not a standard.
 - The sweep uses the belt loss in `simulate`. Rerun it once the gear mesh loss is wired in (`INTEGRATION.md`).
-- A 16/96 pair for 6:1 has not been checked in `gears.py`. With module 2 the gear is about 196 mm across and the centers 112 mm apart.
+- The 16/97 pair (6.06:1) is checked in `gears.py`: +123% pinion margin on 4+3 plates, 198 mm gear, 113 mm centers.

@@ -50,13 +50,14 @@ type = "gears"            # "gears" (laser-cut spur pair below) or "belt" (old t
 
 [gears]
 # Laser-cut 1/8 in aluminum, module 2, 20 deg. Pinion bolts to the wheel hub, gear carries the
-# generator spline socket. 16/96 = 6:1, chosen with the Baldor 2 hp and one 10 ohm resistor
-# (docs/electronics.md). 16/80 = 5:1 is the fallback. See docs/gears.md.
+# generator spline socket. 16/97 = 6.06:1 (hunting tooth), chosen with the Baldor 2 hp and one
+# 10 ohm resistor (docs/electronics.md). Profile shift +0.1 pinion / -0.1 gear against undercut.
+# 17/86 = 5:1 is the fallback. See docs/gears.md.
 z_pinion = 16
-z_gear = 96
+z_gear = 97
 module_mm = 2.0
 pressure_angle_deg = 20.0
-plates_pinion = 3
+plates_pinion = 4
 plates_gear = 3
 friction = 0.17           # guess, greased aluminum on aluminum
 

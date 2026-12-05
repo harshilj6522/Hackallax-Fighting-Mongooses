@@ -193,9 +193,11 @@ HUB_MIN_PINION_ROOT_MM = 24.4  # pinion must clear the hub bolt circle
 def candidate_pairs():
     """The pairs recommended in docs/gears.md."""
     return {
-        "5:1": GearPair(16, 80),
-        "1.67:1 3+3": GearPair(18, 30),
-        "1.67:1 2+2": GearPair(18, 30, plates_pinion=2, plates_gear=2),
+        "6:1 baseline": GearPair(16, 97, plates_pinion=4, plates_gear=3),
+        "6:1 no shift": GearPair(17, 103, plates_pinion=4, plates_gear=3),
+        "5:1 fallback": GearPair(17, 86, plates_pinion=4, plates_gear=3),
+        "5:3 compact": GearPair(18, 30),
+        "5:3 more room": GearPair(30, 50),
     }
 
 

@@ -37,9 +37,9 @@ The design lives in `hackallax/data/baseline.toml`. Edit it (or a copy passed to
 | Wheel | Pelton, PA6-CF printed on the H2S (SLS PA12 as backup), 200 mm pitch diameter, 24 buckets 28 x 17.5 x 7 mm, 165 deg, 217.5 mm over the tips |
 | Housing | Aluminum containment band, PA6-CF shroud 1 to 2 mm off the bucket tips, open sides for the exhaust |
 | Bearings | Two 608s (seals pulled, oiled) on a stationary 8 mm rod; the pinion bolts to the wheel hub |
-| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, 20 deg, 3+3 plates. 16/96 teeth (6:1, wheel rpm / generator rpm), 112 mm centers, 196 mm gear OD; 16/80 (5:1) is the fallback. See `docs/gears.md` |
+| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, 20 deg, 4+3 plates (pinion+gear). 16/97 teeth (6.06:1, wheel rpm / generator rpm, hunting tooth, +0.1/-0.1 profile shift), 113 mm centers, 198 mm gear OD, in a gear bay outside the housing wall; 17/86 (5:1) is the fallback. See `docs/gears.md` |
 | Generator | Baldor 2 hp dyno motor (CDP3590) into one 10 ohm resistor, chosen in `docs/electronics.md` |
-| Simulated run | 485 W average, 731 W best 1 s, wheel 7,530 rpm, generator 1,255 rpm, 86 V, 8.6 A (gear mesh loss 3.3%, nominal windage with the shroud). 556 / 849 W with low windage |
+| Simulated run | 487 W average, 733 W best 1 s with 16/97 gears and the one-piece wheel (mesh loss 3.3%, nominal windage with the shroud); 16/96 gave 485 / 731 W at 7,530 rpm wheel, 1,255 rpm generator, 86 V, 8.6 A. 556 / 849 W with low windage |
 | Belt for comparison | The old 5:1 belt with a 20 ohm load gave 495 / 740 W; the same ratio on gears gives 492 / 735 W |
 
 ## Design log
@@ -109,6 +109,8 @@ Full simulated runs with the gear mesh loss in `simulate` (Baldor 2 hp, nominal 
 | Belt 5:1 (old model) | 20 ohm | 495 W | 739 W | 8,710 / 1,742 | 6.1 A |
 
 The gear mesh loss (3.3 to 3.4%) is about what the belt model lost, so switching to gears costs roughly 1%. The friction coefficient behind the mesh loss is a guess.
+
+Later revision: the pair became 16/97 on 4+3 plates. 97 is prime, so wear spreads over every tooth pair, and the fourth pinion plate lifts the pinion margin from +67% to +123%. The run is 487 / 733 W, within 2 W of 16/96. 16 teeth undercut slightly at 20 deg, so the pinion gets a +0.1 module profile shift and the gear -0.1. A handoff from a session without repo access suggested 5:1 (17/86), based on the placeholder generator and a 20 ohm load; with the Baldor and one 10 ohm resistor 17/86 gives 438 / 671 W, so 6:1 stays. The gears go in a bay outside the gear-side wall: the pinion bolts to the hub through a clearance hole, and an outer plate on spacers carries the rod support and the generator face, cut in one laser job so the 113 mm centers hold to about 0.1 mm. The generator sits downstream at about 3 o'clock, out of the exhaust, with its weight in a cradle. `docs/gears.md` has the stack-up and size checks.
 
 ### Bearings
 

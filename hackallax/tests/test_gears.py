@@ -27,9 +27,10 @@ def test_geometry_5_to_3():
 
 def test_lewis_margins_match_docs():
     pairs = gears.candidate_pairs()
-    assert pairs["5:1"].bending_margin(P, RPM) == pytest.approx(0.67, abs=0.01)
-    assert pairs["1.67:1 3+3"].bending_margin(P, RPM) == pytest.approx(0.78, abs=0.01)
-    assert pairs["1.67:1 2+2"].bending_margin(P, RPM) == pytest.approx(0.18, abs=0.01)
+    assert pairs["6:1 baseline"].bending_margin(P, RPM) == pytest.approx(1.23, abs=0.01)
+    assert pairs["5:1 fallback"].bending_margin(P, RPM) == pytest.approx(1.30, abs=0.01)
+    assert pairs["5:3 compact"].bending_margin(P, RPM) == pytest.approx(0.78, abs=0.01)
+    assert GearPair(18, 30, plates_pinion=2, plates_gear=2).bending_margin(P, RPM) == pytest.approx(0.18, abs=0.01)
 
 
 def test_mesh_loss_values():
@@ -43,16 +44,23 @@ def test_mesh_loss_scales_with_friction():
     assert b == pytest.approx(2 * a)
 
 
+def test_baseline_is_hunting_tooth():
+    import math
+    g = gears.candidate_pairs()["6:1 baseline"]
+    assert math.gcd(g.z_pinion, g.z_gear) == 1
+    assert g.center_distance_mm == pytest.approx(113.0)
+
+
 def test_contact_stress_above_yield():
     for g in gears.candidate_pairs().values():
         s = g.contact_stress(P, RPM)
-        assert 300e6 < s < 420e6
+        assert 250e6 < s < 420e6
         assert s > g.material.yield_strength
 
 
 def test_bearing_load_range():
     for g in gears.candidate_pairs().values():
-        assert 53 <= g.bearing_load(P, RPM) <= 61
+        assert 30 <= g.bearing_load(P, RPM) <= 61
 
 
 def test_contact_ratio_above_1_4():
