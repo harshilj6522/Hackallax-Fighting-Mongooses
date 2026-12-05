@@ -34,9 +34,10 @@ The design lives in `hackallax/data/baseline.toml`. Edit it (or a copy passed to
 |---|---|
 | Supply | 15 gal at 225 psig, no compressor; 120 psig regulator at the tank, then hose and 5 mm quick-connect (Cd 0.7 assumed until measured) |
 | Nozzle | 5.0 mm throat, 5.83 mm exit, 8 deg diverging, female 1/4 NPT inlet, 12 mm standoff |
-| Wheel | Pelton, SLS PA12, 200 mm pitch diameter, 24 buckets 28 x 17.5 x 7 mm, 165 deg, 217.5 mm over the tips |
-| Drive | 4:1 belt, wheel on two 608 bearings (seals pulled, oiled) on a stationary 8 mm rod |
-| Simulated run | about 394 W average, 593 W best 1 s (nominal windage, no shroud, 20 ohm placeholder load); about 495 / 740 W with a shroud and a 5:1 belt |
+| Wheel | Pelton, PA6-CF printed on the H2S (SLS PA12 as backup), 200 mm pitch diameter, 24 buckets 28 x 17.5 x 7 mm, 165 deg, 217.5 mm over the tips |
+| Housing | Aluminum containment band, PA6-CF shroud 1 to 2 mm off the bucket tips, open sides for the exhaust |
+| Drive | 5:1 GT3 belt (24 / 120 tooth), wheel on two 608 bearings (seals pulled, oiled) on a stationary 8 mm rod |
+| Simulated run | about 495 W average, 740 W best 1 s, peak 8,700 rpm (nominal windage with the shroud, 20 ohm placeholder load) |
 
 ## Design log
 
@@ -77,6 +78,14 @@ The question was whether the 200 mm wheel could run at about 10,000 rpm and be m
 - about 9,000 rpm with low windage or with a shroud
 
 In full runs, a 5:1 belt (or a higher load resistance) with the PLA shroud gives about 495 W average and 740 W best 1 s at about 8,700 rpm. The baseline 4:1 belt with no shroud gives 394 W and 593 W at about 6,200 rpm. Pushing on to 10,000 rpm with a 6:1 belt gives 477 W with the shroud and drops to 358 W without one. So the speed is only worth raising together with the shroud, and only to about 9,000 rpm. A spin-down test that measures the real windage settles which belt ratio to use.
+
+### Housing, belt ratio and wheel material
+
+The wheel runs in a housing with a stationary shroud around the bucket path, which roughly halves bucket windage in the loss model. With less drag the wheel can run faster, so the belt went from 4:1 to 5:1 (495 W average against 394 W without the shroud at 4:1).
+
+At about 8,700 rpm SLS PA12 is marginal on the rim ring (a warn at safety factor 3 when moisture-conditioned). PA6-CF has +15 % margin conditioned and +76 % dry, so the wheel is PA6-CF printed flat on the H2S, with SLS PA12 as the backup. The printing approach for the cups is in `docs/materials-plan.md`.
+
+Less drag also means a faster runaway: about 15,300 rpm unloaded with nominal windage and the shroud, at the PA6-CF burst estimate of about 16,200 rpm. The containment band is aluminum, not part of the plastic housing.
 
 ### Bearings
 

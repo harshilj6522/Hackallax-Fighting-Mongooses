@@ -30,13 +30,29 @@ Bucket finish matters more. With the parametric bucket k model, an as-printed SL
 
 | Part | Use | Backup | Avoid | Reason |
 |---|---|---|---|---|
-| Wheel (disc, rim, buckets in one piece) | SLS PA12, 9 pm slot | PPA-CF FDM (Turgo printed flat, or Pelton with cup supports) | PLA | PA12 passes the run with +9 to +18 % ring margin, cups need no supports, near-isotropic, low moisture drift. PPA-CF has the highest in-plane margin but is brittle across layers and needs supports in the cups. PLA fails at run speed. |
+| Wheel (disc, rim, buckets in one piece) | PA6-CF FDM on the H2S (team plan) | SLS PA12 from the 9 pm slot; PPA-CF FDM | PLA | At the 5:1 belt with the housing the wheel peaks at about 8,700 rpm. PA6-CF rim ring: 13.5 MPa against 15.5 allowed when moisture-conditioned (+15 %) and 23.8 dry (+76 %), burst about 16,200 rpm conditioned. SLS PA12 is marginal at this speed (12.5 against 12.2 conditioned, a warn at safety factor 3), so it moves to backup. PPA-CF has the most margin but is brittle across layers. FDM cups need supports, or the split-wheel print described below. PLA fails at run speed. |
 | Nozzle body | Brass or aluminum 1/4 NPT fitting, drilled (as in the build list) | SLS PA12 blank, throat reamed, sealed | Any FDM, PLA in particular | Full tank pressure gives 3.8 MPa hoop at the NPT thread root and 3.1 MPa at the throat (225 psig if the regulator fails open; 22 mm body and the tip). PA12 allows 12.2 MPa, so stress is fine. Leakage, thread wear and the tapered thread splitting the body are the real risks. FDM layers leak along the seams. |
-| Wheel-side belt pulley | PPA-CF FDM | PA6-CF FDM, or a PA12 pulley from the SLS batch | PLA | 180 to 230 N belt load. PPA-CF modulus is 11.8 GPa against 1.7 GPa for PA12, so the teeth and bore deflect less. PPA-CF HDT is 227 C at 0.45 MPa, and PPA absorbs less water than PA6. |
+| Wheel-side belt pulley (24 tooth GT3, 22.9 mm pitch diameter) | PPA-CF FDM | PA6-CF FDM, or a PA12 pulley from the SLS batch | PLA | Turns with the wheel at up to about 8,700 rpm. About 80 N effective belt pull at peak, 110 to 160 N on the shaft once belt pre-tension is added. Its teeth are small (3 mm pitch) and need the stiffest material: PPA-CF modulus is 11.8 GPa against 1.7 GPa for PA12. PPA-CF HDT is 227 C at 0.45 MPa, and PPA absorbs less water than PA6. Print flat so the tooth profile lies in XY. |
+| Generator-side belt pulley with the 6-slot spline socket (120 tooth GT3, 114.6 mm pitch diameter) | PA6-CF FDM | PPA-CF FDM | PLA | About 1,740 rpm and about 4.7 N m. Large and slow, so stiffness matters less than toughness. PA6-CF is tougher than PPA-CF, and the spline socket in the same part takes the generator torque. Fits the H2S bed easily. |
+| Belt | Bought GT3 timing belt (9 mm wide as a starting point) | HTD 3M | Printed belts | Not a printed part. Check the width against the maker's power chart for about 0.8 kW at 10 m/s. |
 | Hub spacers and sleeves | SLS PA12 (in the batch) or PPA-CF | PA6-CF | PLA where the part is in a bolted clamp stack | Low stress. PLA creeps under bolt clamp and lets the stack loosen. PA12 creeps too, so re-torque after the first runs. |
-| Housing and shroud | PLA | PA6-CF where it gets hit by the exhaust | n/a | Low stress, fast to print. The shroud must stay 1 to 2 mm from the bucket tips, so measure the printed wheel first (see tolerances). Cold exhaust makes PLA brittle but these parts carry little load. |
+| Housing: containment band | Stacked laser-cut 1/8 in aluminum rings, about 15 mm radial wall | n/a | Any plastic as the only barrier | With the shroud the wheel drag drops, so an unloaded runaway reaches about 15,300 rpm (nominal windage) to 19,700 rpm (low). Those are at or past the PA6-CF burst estimate. The aluminum band is the containment; the plastic parts sit inside it. |
+| Housing: shroud and side covers | PA6-CF | PLA | n/a | The shroud stays 1 to 2 mm from the bucket tips, so measure the printed wheel first. The cold exhaust (jet static temperature about 185 K) makes PLA brittle, and the shroud gets hit by exhaust, so PA6-CF is the better choice now that it is on hand. Leave the sides open or ducted for the exhaust. |
 | Nozzle bracket | 1/8 in aluminum | PPA-CF FDM | PLA | Jet reaction is 18.6 N at the start. Aluminum is stiffer and holds the jet on the splitter. |
 | Jigs (alignment gauge, balancing stand, drill guides) | PLA | n/a | n/a | Quick and cheap. |
+
+## Printing the PA6-CF wheel on the H2S
+
+The wheel is 217.5 mm over the bucket tips. It fits the H2S bed (about 340 x 320 mm, from memory, so confirm it) with about 100 mm to spare, and the heated chamber helps against nylon warping. It would also fit the X1C at 85 % of the bed, with more warping risk.
+
+Print the wheel flat so the hoop stress and the bucket root pull lie in the strong XY plane. Dry the PA6-CF before printing (about 80 C for 8 to 12 h) and keep the wheel sealed with desiccant afterwards. Wet PA6 loses about a third of its strength in this database (conditioned factor 0.65) and grows slightly.
+
+The bucket cups are the problem. Printed flat, the top of each half-cup is a dome over a cavity, so both half-cups need supports, and the support scars land in the cups where the surface matters most. There are two ways round it:
+
+1. Print flat with tree supports, using the support material for PA as the interface if the AMS can feed it, then sand the cups.
+2. Split the wheel at the splitter plane into two half-wheels, 14 mm thick each. Print each half outer face down: each half-cup is then an open bowl with no supports. Bolt the halves together through the disc with two dowel pins for alignment. The joint runs along the splitter crest, so sand it to a clean edge after assembly.
+
+Option 2 gives the best cup surface. Option 1 keeps the splitter in one piece. Balance the wheel either way: FDM infill and walls vary in density.
 
 ## Where PPA-CF fits
 

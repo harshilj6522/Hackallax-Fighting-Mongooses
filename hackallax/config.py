@@ -58,6 +58,12 @@ class WheelConfig:
 
 
 @dataclass
+class HousingConfig:
+    shroud: bool = False           # stationary close shroud around the bucket path
+    axial_gap: float | None = 10e-3  # m, disc-to-housing gap each side; None = no housing
+
+
+@dataclass
 class RunConfig:
     duration: float        # s
     p_ambient: float       # Pa
@@ -89,6 +95,7 @@ class DesignConfig:
     material: str
     printer: str
     extra: dict = field(default_factory=dict)
+    housing: HousingConfig = field(default_factory=HousingConfig)
 
 
 def load_config(path: str | Path | None = None) -> DesignConfig:
@@ -136,13 +143,19 @@ def load_config(path: str | Path | None = None) -> DesignConfig:
         material=d["build"]["material"],
         printer=d["build"]["printer"],
         extra=d.get("extra", {}),
+        housing=HousingConfig(
+            shroud=bool(d.get("housing", {}).get("shroud", False)),
+            axial_gap=(d["housing"]["axial_gap_mm"] / 1e3 if d.get("housing", {}).get("axial_gap_mm") is not None
+                       else (10e-3 if d.get("housing", {}).get("enclosed", True) else None)),
+        ),
     )
 
 
 def notes_config(path: str | Path | None = None) -> DesignConfig:
     """The original design notes' assumptions, for checking the models against the notes.
 
-    4 mm / Cd 0.8 supply restriction, 3.5 mm throat, 6 mm design jet, Tygun bucket count.
+    4 mm / Cd 0.8 supply restriction, no regulator, 3.5 mm throat, 6 mm design jet, Tygun
+    bucket count, 4:1 belt, no shroud.
     """
     import dataclasses
     cfg = load_config(path)
@@ -150,5 +163,6 @@ def notes_config(path: str | Path | None = None) -> DesignConfig:
         cfg,
         supply=dataclasses.replace(cfg.supply, restriction_d=4.0e-3, restriction_cd=0.8, regulator_p=None),
         nozzle=dataclasses.replace(cfg.nozzle, throat_d=3.5e-3, design_jet_d=6.0e-3),
-        wheel=dataclasses.replace(cfg.wheel, bucket_count=None, bucket_width=None),
+        wheel=dataclasses.replace(cfg.wheel, bucket_count=None, bucket_width=None, belt_ratio=4.0),
+        housing=HousingConfig(),
     )

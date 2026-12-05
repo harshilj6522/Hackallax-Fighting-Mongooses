@@ -37,13 +37,21 @@ pitch_d_mm = 200.0
 k = 0.5                   # bucket relative-velocity retention, guess for air
 exit_angle_deg = 15.0     # 165 deg bucket
 turgo_jet_angle_deg = 20.0
-belt_ratio = 4.0          # wheel : generator
+belt_ratio = 5.0          # wheel : generator; 5:1 is best with the shroud (4:1 without)
 # Recommended bucket: see cad/pelton_bucket_drawing.png. Fewer, narrower buckets cut windage;
 # 24 still intercepts the whole jet up to U/c = 0.5.
 bucket_count = 24          # Pelton; omit to use the Tygun rule
 bucket_width_mm = 28.0     # 4.0 jet d; omit for 4.5 d
 turgo_blade_count = 22
 turgo_blade_inlet_deg = 24.3   # power-weighted compromise over the run
+
+[housing]
+# Enclosed wheel with a stationary PLA shroud around the bucket path (1 to 2 mm radial gap,
+# cut out at the nozzle, sides open or ducted for the exhaust). The shroud roughly halves
+# bucket windage in the loss model.
+enclosed = true
+axial_gap_mm = 10.0
+shroud = true
 
 [run]
 duration_s = 30.0
@@ -58,5 +66,5 @@ t_noload = 0.48
 r_load = 20.0
 
 [build]
-material = "hp_mjf_pa12"     # SLS PA12 wheel (on hand); key into hackallax.materials
-printer = "bambu_x1c"        # key into hackallax.materials printer table
+material = "bambu_pa6_cf"    # FDM PA6-CF wheel (SLS PA12 is the alternative); key into hackallax.materials
+printer = "bambu_h2s"        # key into hackallax.materials printer table

@@ -141,6 +141,7 @@ def build_models(cfg: DesignConfig, *, loss_overrides: dict | None = None,
         lg = losses.LossGeometry(pitch_d=cfg.wheel.pitch_d, n_buckets=geom.z,
                                  jet_d=cfg.nozzle.design_jet_d, standoff=cfg.nozzle.standoff,
                                  jet_miss_fraction=0.0)
+    lg = dataclasses.replace(lg, shroud=cfg.housing.shroud, housing_gap=cfg.housing.axial_gap)
     geom_kw = {k[5:]: lkw.pop(k) for k in list(lkw) if k.startswith("geom_")}
     if geom_kw:
         lg = dataclasses.replace(lg, **geom_kw)

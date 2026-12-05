@@ -86,11 +86,12 @@ The rod diameter is assumed to be 8 mm, matching the 608 bore. If it's a differe
 
 ## Belt drive
 
-Belts and pulleys aren't on the on-hand list. The 4:1 drive needs a timing belt and a pulley pair, or a decision to run direct drive.
+Belts and pulleys aren't on the on-hand list. Buy a GT3 timing belt and print the pulleys.
 
-The loss guide recommends a 3 mm pitch GT or HTD belt with a 24 to 30 tooth pulley on the wheel. That runs the belt at about 12 m/s at 9,600 rpm. The large pulley goes on the generator.
+The baseline is now a 5:1 drive (the best ratio with the housing and shroud). A 24-tooth GT3 pulley on the wheel (22.9 mm pitch diameter) and a 120-tooth pulley on the generator (114.6 mm) run the belt at about 10 m/s at 8,700 rpm. The large pulley goes on the generator and carries the 6-slot spline socket.
 
-The wheel-side pulley can be printed in PPA-CF or PA6-CF and bolted to a hub plate. Belt tension puts about 180 to 230 N on the wheel shaft, which makes it the largest bearing load. Keep the pulley close to its bearing.
+- Wheel-side pulley: PPA-CF, bolted to a hub plate. About 80 N of effective belt pull at peak, 110 to 160 N on the wheel shaft with pre-tension, which makes it the largest bearing load. Keep the pulley close to its bearing.
+- Generator-side pulley and spline socket: PA6-CF, about 4.7 N m.
 
 Direct drive on the generator's spline socket was the notes' fallback, at about 60% of the geared power.
 

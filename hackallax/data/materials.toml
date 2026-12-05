@@ -406,3 +406,14 @@ stock_hardened_nozzle = true
 source = "https://bambulab.com/en/h2d"
 verified = false
 notes = "Sources disagree: 350 x 320 is the combined two-nozzle area; single-nozzle printing is 325 x 320 and both nozzles 300 x 320. The single-nozzle value is used here."
+
+[printers.bambu_h2s]
+name = "Bambu Lab H2S"
+build_x_mm = 340.0
+build_y_mm = 320.0
+build_z_mm = 340.0
+enclosed = true
+stock_hardened_nozzle = true
+source = "https://bambulab.com/en/h2s"
+verified = false
+notes = "Single-nozzle H2 series with a heated chamber. Build volume from memory, not checked against the spec page; confirm before relying on the bed-fit margin."

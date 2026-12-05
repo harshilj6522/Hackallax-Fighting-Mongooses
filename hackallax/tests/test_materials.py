@@ -83,8 +83,8 @@ def test_printers():
 
 def test_baseline_config_keys_resolve():
     cfg = load_config()
-    assert mat.get_material(cfg.material).process == "sls"
-    assert mat.get_printer(cfg.printer).key == "bambu_x1c"
+    assert mat.get_material(cfg.material).process in ("fdm", "sls")
+    assert mat.get_printer(cfg.printer).key == cfg.printer
 
 
 def test_ppa_cf_entry():
