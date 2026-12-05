@@ -1,43 +1,46 @@
 # Hackallax-Fighting-Mongooses
 
-Sizing and simulation tools for a compressed-air impulse wheel (Pelton or Turgo) driving a generator through a belt. A 15 gal tank at 225 psig blows down through a 1/4 in hose and quick-connect into a nozzle; the score is electrical power into the load, 30 s average and best 1 s.
+Sizing and simulation tools for a compressed-air Pelton wheel driving a brushed DC generator through laser-cut aluminum spur gears. A 15 gal tank at 225 psig blows down through a 120 psig regulator, a 1/4 in hose and a quick-connect into a nozzle; the score is electrical power into the load, 30 s average and best 1 s.
 
 All code is in the `hackallax` package (numpy, scipy, matplotlib). Units are SI inside; `hackallax.gas` converts psig, gallons, rpm and SCFM.
 
 ## Setup
 
-```bash
+```
 pip install -e ".[dev]"
 ```
 
-```bash
+```
 python -m pytest
 ```
 
 ## Running
 
-```bash
+```
 python -m hackallax.simulate
 ```
 
-```bash
+```
 python -m hackallax.sweep
 ```
 
-Every module also has a demo, for example `python -m hackallax.losses` or `python -m hackallax.bearings`.
+Every module also has a demo, for example `python -m hackallax.losses`, `python -m hackallax.gears` or `python -m hackallax.generator`.
 
 The design lives in `hackallax/data/baseline.toml`. Edit it (or a copy passed to `load_config(path)`) and rerun.
 
 ## Current design
 
 | Item | Value |
-|---|---|
-| Supply | 15 gal at 225 psig, no compressor; 120 psig regulator at the tank, then hose and 5 mm quick-connect (Cd 0.7 assumed until measured) |
-| Nozzle | 5.0 mm throat, 5.83 mm exit, 8 deg diverging, female 1/4 NPT inlet, 12 mm standoff |
+| --- | --- |
+| Supply | 15 gal at 225 psig, no compressor; 120 psig regulator at the tank, then 1/4 in hose and 5 mm quick-connect (Cd 0.7 assumed until measured). About 53 SCFM at the start; the quick-connect (about 13.7 mm² effective) is the choke, not the nozzle throat |
+| Nozzle | 5.0 mm throat, 5.83 mm exit (area ratio 1.36, Mach about 1.72, sized for about 60 psig run-mean), 8 deg diverging, female 1/4 NPT inlet, 12 mm standoff. About 79 psig at the nozzle at the start |
 | Wheel | Pelton, PA6-CF printed on the H2S (SLS PA12 as backup), 200 mm pitch diameter, 24 buckets 28 x 17.5 x 7 mm, 165 deg, 217.5 mm over the tips |
 | Housing | Aluminum containment band, PA6-CF shroud 1 to 2 mm off the bucket tips, open sides for the exhaust |
-| Drive | 5:1 GT3 belt (24 / 120 tooth), wheel on two 608 bearings (seals pulled, oiled) on a stationary 8 mm rod |
-| Simulated run | about 495 W average, 740 W best 1 s, peak 8,700 rpm (nominal windage with the shroud, 20 ohm placeholder load) |
+| Bearings | Two 608s (seals pulled, oiled) on a stationary 8 mm rod; the pinion bolts to the wheel hub |
+| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, step-down (ratio = wheel rpm / generator rpm). Ratio waits on the generator measurement: 16/80 (5:1) for a high-Ke motor, 18/30 (5:3) for a treadmill-class motor. See `docs/gears.md`. `baseline.toml` still models the belt |
+| Generator | Brushed DC, model unknown. `simulate` uses a placeholder (E = Ke rpm, 20 ohm load) |
+| Simulated run | about 495 W average, 740 W best 1 s, peak 8,700 rpm. Old 5:1 GT3 belt loss, placeholder generator, nominal windage with the shroud. Not yet rerun with gears |
+| Gear estimate | About 740 W best 1 s for either gear option (steady state at 8,700 rpm, not a full run; see "Gears and generator matching") |
 
 ## Design log
 
@@ -51,11 +54,11 @@ The tank air cools from 293 K to about 240 K over the run (polytropic n = 1.25),
 
 ### Regulator
 
-The supply has a 120 psig regulator at the tank, upstream of the hose, and no compressor. The regulator holds 120 psig only while the tank stays roughly 10 psi above it (the 10 psi is an assumption). After that the regulator is wide open and the pressure falls with the tank. The hose and quick-connect after the regulator take a drop that grows with flow, so the nozzle never sees the full 120 psig. With a 5.0 mm throat the nozzle gets about 79 psig at the start. The regulator holds for about 13 s, and the nozzle inlet falls to about 24 psig by 30 s. Holding 120 psig for the whole run would take a throat of about 2.75 mm and give only about 150 W, so letting the regulator drop out is the better trade. The regulator caps the high-pressure start that used to give the best 1 s: the peak fell from about 1,030 W to about 590 W. `supply.regulator_outlet` models an ideal regulator with no droop; a real one sags a few psi at high flow, so read a gauge at full flow if it matters.
+The supply has a 120 psig regulator at the tank, upstream of the hose, and no compressor. The regulator holds 120 psig only while the tank stays roughly 10 psi above it (the 10 psi is an assumption). After that the regulator is wide open and the pressure falls with the tank. The hose and quick-connect after the regulator take a drop that grows with flow, so the nozzle never sees the full 120 psig. With a 5.0 mm throat the nozzle gets about 79 psig at the start. The regulator holds for about 13 s, and the nozzle inlet falls to about 24 psig by 30 s. Holding 120 psig for the whole run would take a throat of about 2.75 mm and give only about 150 W, so letting the regulator drop out is the better trade. The regulator caps the high-pressure start that used to give the best 1 s: on the 4:1 belt with no shroud the peak fell from about 1,030 W to about 590 W (the current 5:1 shroud case gives 740 W). `supply.regulator_outlet` models an ideal regulator with no droop; a real one sags a few psi at high flow, so read a gauge at full flow (about 53 SCFM) if it matters.
 
 ### Throat
 
-Before the regulator, with the 5 mm quick-connect, the best throat moved from the notes' 3.5 mm to 4.0 mm. With the regulator, the nozzle only sees about 79 to 100 psig, and a bigger throat trades pressure for flow. Jet power peaks around 5.0 mm, and full runs agree (`docs/nozzle.md` has the table). 5.0 mm stays within about 3% of the best throat for hose Cd from 0.6 to 0.8. At 79 psig the jet still spreads to about 7 mm at the bucket, so the bucket design did not change.
+Before the regulator, with the 5 mm quick-connect, the best throat moved from the notes' 3.5 mm to 4.0 mm. With the regulator, the nozzle sees about 79 psig at the start, and a bigger throat trades pressure for flow. Jet power peaks around 5.0 mm, and full runs agree (`docs/nozzle.md` has the table). 5.0 mm stays within about 3% of the best throat for hose Cd from 0.6 to 0.8. At 79 psig the jet still spreads to about 7 mm at the bucket, so the bucket design did not change.
 
 ### Losses and wheel speed
 
@@ -77,28 +80,43 @@ The question was whether the 200 mm wheel could run at about 10,000 rpm and be m
 - about 7,000 rpm with nominal windage
 - about 9,000 rpm with low windage or with a shroud
 
-In full runs, a 5:1 belt (or a higher load resistance) with the PLA shroud gives about 495 W average and 740 W best 1 s at about 8,700 rpm. The baseline 4:1 belt with no shroud gives 394 W and 593 W at about 6,200 rpm. Pushing on to 10,000 rpm with a 6:1 belt gives 477 W with the shroud and drops to 358 W without one. So the speed is only worth raising together with the shroud, and only to about 9,000 rpm. A spin-down test that measures the real windage settles which belt ratio to use.
+In full runs, a 5:1 belt (or a higher load resistance) with the shroud gives about 495 W average and 740 W best 1 s at about 8,700 rpm. The 4:1 belt with no shroud gives 394 W and 593 W at about 6,200 rpm. Pushing on to 10,000 rpm with a 6:1 belt gives 477 W with the shroud and drops to 358 W without one. So the speed is only worth raising together with the shroud, and only to about 9,000 rpm. A spin-down test that measures the real windage settles the target speed. All of these runs use the belt loss and the placeholder generator.
 
-### Housing, belt ratio and wheel material
+### Housing, drive ratio and wheel material
 
-The wheel runs in a housing with a stationary shroud around the bucket path, which roughly halves bucket windage in the loss model. With less drag the wheel can run faster, so the belt went from 4:1 to 5:1 (495 W average against 394 W without the shroud at 4:1).
+The wheel runs in a housing with a stationary shroud around the bucket path, which roughly halves bucket windage in the loss model. With less drag the wheel can run faster, so the drive went from 4:1 to 5:1 (495 W average against 394 W without the shroud at 4:1). The shroud is PA6-CF, not PLA, because it sits 1 to 2 mm from the bucket tips and gets warm and loaded by the exhaust.
 
-At about 8,700 rpm SLS PA12 is marginal on the rim ring (a warn at safety factor 3 when moisture-conditioned). PA6-CF has +15 % margin conditioned and +76 % dry, so the wheel is PA6-CF printed flat on the H2S, with SLS PA12 as the backup. The printing approach for the cups is in `docs/materials-plan.md`.
+At about 8,700 rpm SLS PA12 is marginal on the rim ring: about +9% at 8,300 rpm becomes about -1% at 8,700 rpm (safety factor 3, moisture-conditioned). PA6-CF has +15% margin conditioned and +76% dry, so the wheel is PA6-CF printed flat on the H2S, with SLS PA12 as the backup. The printing approach for the cups is in `docs/materials-plan.md`.
 
-Less drag also means a faster runaway: about 15,300 rpm unloaded with nominal windage and the shroud, at the PA6-CF burst estimate of about 16,200 rpm. The containment band is aluminum, not part of the plastic housing.
+Less drag also means a faster runaway: about 15,300 rpm unloaded with nominal windage and the shroud, close to the PA6-CF burst estimate of about 16,200 rpm. The containment band is aluminum, not part of the plastic housing.
+
+### Gears and generator matching
+
+No belt is available, so the drive is a pair of spur gears cut from the 1/8 in aluminum sheet (`gears`, `docs/gears.md`). The drive is a step-down: the pinion bolts to the wheel hub and ratio means wheel rpm / generator rpm, which is how the belt ratio was used (a higher ratio let the wheel spin faster).
+
+Seen from the wheel, a brushed DC generator on a resistive load is viscous drag b = Ke² / (N² (Rw + RL)) (`generator`). The 5:1 belt result therefore fixes a target drag, about 9.9e-4 N m s (822 W shaft at 8,700 rpm, taking 740 W / 0.9), not a ratio. Which ratio works depends on the motor's Ke and Rw, which have not been measured. With typical values that are guesses, not readings:
+
+- A treadmill-class motor (26 V/krpm, 1.5 ohm) works from 1.3:1 to 2.0:1 (limits: 6,700 rpm max, 90% electrical efficiency). On 18/30 teeth (5:3) it needs about 21 ohm and runs at about 5,220 rpm, 135 V EMF (127 V at the load), 5.8 to 6.1 A and 93 to 94% efficiency.
+- The same motor at 5:1 needs about 1 ohm and loses about 60% in the winding.
+- 24 V scooter motors and 12 V hobby motors have no usable ratio.
+- 5:1 only suits a motor of about 75 V/krpm or more, which is what `simulate`'s placeholder works out to with a 20 ohm load and a guessed 1 ohm winding.
+
+The gears are module 2, 20 deg, in stacked plates. Lewis bending uses the Barth "cast" velocity factor (conservative for laser-cut flanks) and the 6061-T6 fatigue strength, 96.5 MPa, with the alloy unconfirmed. 16/80 on 3+3 plates (96 mm centers, 164 mm gear OD) has +67% pinion margin and 3.4% mesh loss. 18/30 on 3+3 plates (48 mm centers) has +78%, or +18% on 2+2, and 3.8% mesh loss. The mesh loss assumes a friction coefficient of 0.17, which is a guess. Contact stress is 310 to 410 MPa, above aluminum's yield, so expect flank wear; grease the mesh and inspect it between runs. A PA6-CF printed gear is a fallback only.
+
+Steady-state estimates at the 8,700 rpm best 1 s point, not full runs: 16/80 with the placeholder generator gives about 755 W (722 to 775 W for a winding of 2 to 0.5 ohm). 18/30 with the treadmill-class example gives about 740 W. Both chains are about 90% efficient from wheel shaft to load, close to the 0.9 the belt case was taken at, so the 495 W average should not move much. The full rerun with the gear loss in `simulate` is still to do.
 
 ### Bearings
 
-The bronze bushings in the original notes would lose about 45 W at 10k rpm. 608 ball bearings lose about 25 W as delivered, nearly all of it seal drag, and about 5 W with the seals pulled and light oil (`bearings`). Belt tension is the largest bearing load. The wheel turns on the bearings around a stationary 8 mm linear rod held in rod holders, which avoids machining hardened rod.
+The bronze bushings in the original notes would lose about 45 W at 10k rpm. 608 ball bearings lose about 25 W as delivered, nearly all of it seal drag, and about 5 W with the seals pulled and light oil (`bearings`). The gear tooth force is now the largest bearing load: 53 to 60 N at 822 W and 8,700 rpm, in place of belt tension. The wheel turns on the bearings around a stationary 8 mm linear rod held in rod holders, which avoids machining hardened rod.
 
 ### Structure and safety
 
-Rim hoop stress depends only on rim speed. In normal running the wheel peaks around 6,000 to 9,000 rpm depending on belt ratio (the SLS PA12 rim ring has 9% margin at 8,300 rpm, safety factor 3, conditioned; `structures.check_rotor`). An unloaded runaway (belt break or open circuit) can reach 12,000 to 17,000 rpm depending on windage, near or above the burst estimate, so the wheel needs a containment band and the generator must never be left open circuit with air on.
+Rim hoop stress depends only on rim speed. In normal running the wheel peaks around 6,000 to 9,000 rpm depending on drive ratio and load (`structures.check_rotor`). An unloaded runaway (a stripped gear or an open circuit) reaches 12,000 to 17,000 rpm across the windage range, and about 15,300 rpm with nominal windage and the shroud, near or above the burst estimate. So the wheel needs a containment band, and the generator must always have a fixed load connected while air is on.
 
 ## Modules
 
 | Module | Covers |
-|---|---|
+| --- | --- |
 | `gas` | Air properties, unit conversions, choked and subsonic orifice flow, isentropic relations |
 | `config` | Loads `baseline.toml` into dataclasses |
 | `supply` | Tank blowdown through the hose and quick-connect, fitting the hose restriction from a measurement, throat sweep |
@@ -109,31 +127,36 @@ Rim hoop stress depends only on rim speed. In normal running the wheel peaks aro
 | `structures` | Disc, rim and bucket stresses, inertia, balance grade, runaway and containment, bed fit, hub joint |
 | `losses` | Disc and bucket windage, exhaust re-entrainment, jet losses, bucket finish, bearings, belt; loss budget |
 | `bearings` | 608 ball bearing friction (SKF and Palmgren models), loads, speed limits, bushing comparison |
+| `gears` | Spur gear pair geometry, Lewis bending, contact stress, mesh loss, bearing load |
+| `generator` | Brushed DC machine model, drag seen at the wheel, ratio window for a motor, load functions for `simulate` |
 | `simulate` | Full run from rest: blowdown, wheel, losses, inertia, generator placeholder; 30 s average and best 1 s |
 | `sweep` | Parameter sweeps over full runs |
 | `nozzle_layout` | Nozzle internal profile, position against the bucket tip circle, minimum standoff, standoff sweep, body stress, STEP |
 
-The generator in `simulate` is a placeholder (E = Ke rpm, I = E/(Rw+RL)). The electronics side can replace it with `load_torque_fn` and `load_power_fn`.
+The generator in `simulate` is a placeholder (E = Ke rpm, I = E/(Rw+RL)). `generator.make_load_fns` builds `load_torque_fn` and `load_power_fn` for a measured motor; check them against the signature `simulate` expects before wiring them in.
 
 ## CAD
 
 `hackallax/cad/pelton_bucket.py` builds the recommended Pelton bucket from `BucketParams` and writes STEP files and a dimensioned drawing. It needs CadQuery (`pip install -e ".[cad]"`).
 
-```bash
+```
 python -m hackallax.cad.pelton_bucket
 ```
 
-Outputs in `cad/`:
+Writes to `cad/`:
 
 - `pelton_bucket.step`: one bucket with its root block, at wheel angle 0
 - `pelton_bucket_pair.step`: two adjacent buckets on a rim-ring segment
 - `pelton_bucket_drawing.png`: front view, sections, side view, isometric and title block
-- `nozzle.step`: nozzle body (threads not modelled; the port is the 7/16 in tap-drill bore)
-- `nozzle_layout.png`: nozzle and fitting on the wheel, nozzle section with every dimension, wheel section through the shaft and jet
 
-```bash
+```
 python -m hackallax.cad.nozzle_drawing
 ```
+
+Writes to `cad/`:
+
+- `nozzle.step`: nozzle body (threads not modelled; the port is the 7/16 in tap-drill bore)
+- `nozzle_layout.png`: nozzle and fitting on the wheel, nozzle section with every dimension, wheel section through the shaft and jet
 
 ## Docs
 
@@ -142,7 +165,8 @@ python -m hackallax.cad.nozzle_drawing
 - `docs/loss-minimization.md`: loss budget and what to change first
 - `docs/bearing-608-2rs.md`: 608 bearing analysis and spin-down test
 - `docs/nozzle.md`: nozzle profile, distance to the wheel, fitting connection
-- `docs/materials-plan.md`: which material for which part, SLS PA12 wheel, the 9 pm SLS batch
+- `docs/materials-plan.md`: which material for which part, PA6-CF wheel with SLS PA12 as backup
 - `docs/materials.md`: material comparison
+- `docs/gears.md`: gear pairs, stresses, mesh loss and matching to the generator
 
-Material and bearing catalogue values are marked `verified = false` where they could not be checked against the datasheet. Check them before relying on them.
+Material, bearing and motor values are marked `verified = false` where they could not be checked against a datasheet or a measurement. Check them before relying on them.
