@@ -110,7 +110,7 @@ edges; `bed_fit()` warns above that. A 250 mm wheel needs the H2D (325 x 320 mm 
 
 | Part | Material | Why |
 |---|---|---|
-| Nozzle | C360 brass (6061-T6 is acceptable) | Machines cleanly at a 3.5 mm throat, resists erosion better than aluminum |
+| Nozzle | C360 brass (6061-T6 is acceptable) | Machines cleanly at a 5.0 mm throat, resists erosion better than aluminum |
 | Hub | 6061-T6 | Light, easy to machine; bolt the printed wheel to a flange |
 | Shaft | Ground drill rod (or 1018 cold drawn) | Polished journal and accurate size for 0.02 mm per 10 mm bushing clearance |
 | Bushings | SAE 660 bearing bronze, or SAE 841 sintered oil-impregnated bronze | Standard plain bearing on a steel shaft with light oil |

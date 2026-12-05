@@ -29,6 +29,7 @@ class SupplyConfig:
     restriction_cd: float
     regulator_p: float | None = None   # Pa abs regulator set pressure; None = no regulator
     regulator_dropout: float = 0.0     # Pa, tank must exceed set pressure by this to regulate
+    regulator_unlimited: bool = False  # True: regulator outlet and temperature held for the whole run
 
 
 @dataclass
@@ -107,6 +108,7 @@ def load_config(path: str | Path | None = None) -> DesignConfig:
             restriction_cd=s["restriction_cd"],
             regulator_p=gas.psig_to_pa(s["regulator_psig"]) if s.get("regulator_psig") is not None else None,
             regulator_dropout=s.get("regulator_dropout_psi", 0.0) * gas.PSI,
+            regulator_unlimited=bool(s.get("regulator_unlimited", False)),
         ),
         nozzle=NozzleConfig(
             throat_d=n["throat_d_mm"] / 1e3,

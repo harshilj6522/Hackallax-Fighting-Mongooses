@@ -64,6 +64,8 @@ def regulator_outlet(p_tank: float, cfg: DesignConfig) -> tuple[float, bool]:
     reg = getattr(cfg.supply, "regulator_p", None)
     if reg is None:
         return p_tank, False
+    if getattr(cfg.supply, "regulator_unlimited", False):
+        return reg, True
     drop = getattr(cfg.supply, "regulator_dropout", 0.0)
     if p_tank - drop >= reg:
         return reg, True
@@ -200,10 +202,32 @@ def blowdown(cfg: DesignConfig, t_end: float | None = None, n_points: int = 301,
     """
     t_end = cfg.run.duration if t_end is None else t_end
     cda_r, cda_n = _cdas(cfg, nozzle_cd)
+    if cfg.supply.regulator_p is not None and cfg.supply.regulator_unlimited:
+        return _constant_supply(cfg, cda_r, cda_n, np.linspace(0.0, t_end, n_points))
     n = cfg.tank.polytropic_n if polytropic_n is None else polytropic_n
     reg = None if cfg.supply.regulator_p is None else (lambda p_t: regulator_outlet(p_t, cfg))
     return _blowdown_core(cfg.tank.volume, cfg.tank.p0, cfg.tank.T0, n, cda_r, cda_n,
                           cfg.run.p_ambient, np.linspace(0.0, t_end, n_points), regulator=reg)
+
+
+def _constant_supply(cfg: DesignConfig, cda_r: float, cda_n: float | None, t: np.ndarray) -> BlowdownResult:
+    """Regulator outlet held at its set pressure and the tank temperature for the whole run.
+
+    This is the "regulator never drops out" assumption: steady flow, constant nozzle inlet.
+    The tank is not tracked; mass_remaining is the initial tank mass minus what was delivered
+    and can go negative if the assumption is not physically possible for the real tank.
+    """
+    T0 = cfg.tank.T0
+    p_reg = cfg.supply.regulator_p
+    p_n, mdot, which = _series_flow(p_reg, T0, cda_r, cda_n, cfg.run.p_ambient)
+    st = SupplyState(p_reg, T0, p_n, T0, mdot, which, p_reg, True)
+    m0 = cfg.tank.p0 * cfg.tank.volume / (gas.R_AIR * T0)
+    one = np.ones_like(t)
+    return BlowdownResult(
+        t=t, p_tank=p_reg * one, T_tank=T0 * one, p_nozzle_in=p_n * one, T_nozzle_in=T0 * one,
+        mdot=mdot * one, mass_remaining=m0 - mdot * t, mass_delivered=mdot * t,
+        which_choked=np.array([which] * len(t)), regulating=np.ones(len(t), bool),
+        _state_at=lambda _tt: st)
 
 
 def polytropic_sensitivity(cfg: DesignConfig, ns=(1.0, 1.25, 1.4), t_end: float | None = None,

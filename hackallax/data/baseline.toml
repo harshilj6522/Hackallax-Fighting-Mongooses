@@ -8,19 +8,24 @@ T0_K = 293.0
 polytropic_n = 1.25
 
 [supply]
-# 1/4 in hose + 1/4 in industrial quick-disconnects, modeled as one equivalent orifice.
-# Smallest bore measured: 5 mm through the quick-connect (the 1/4 NPT thread opens to 8 mm).
-# Cd 0.7 is a guess covering the QD poppet valve and hose friction; fit it with
-# supply.fit_restriction once a pressure-decay or flow measurement exists.
-# (Earlier estimate before measuring: 4.0 mm, Cd 0.8.)
+# A regulator at the tank holds 120 psig, then the hose and quick-connects to the engine.
+# Assumed held constant for the whole run (regulator_unlimited); set it false to let the
+# 15 gal tank blow down and the regulator drop out once the tank nears the set pressure.
+regulator_psig = 120.0
+regulator_unlimited = false
+regulator_dropout_psi = 10.0
+# Hose + quick-connect after the regulator, as one equivalent orifice. Smallest bore
+# measured: 5 mm through the quick-connect (the 1/4 NPT thread opens to 8 mm). Cd 0.7 is a
+# guess covering the QD poppet valve and hose friction; fit it with supply.fit_restriction.
 restriction_d_mm = 5.0
 restriction_cd = 0.7
 
 [nozzle]
-# 4.0 mm throat: best over the run with the 5 mm quick-connect (3.5 mm was the notes' value)
-throat_d_mm = 4.0
+# 5.0 mm throat: best jet power for 120 psig through the 5 mm quick-connect (about 79 psig
+# reaches the nozzle). 4.0 mm was best for the unregulated blowdown, 3.5 mm in the notes.
+throat_d_mm = 5.0
 ke_efficiency = 0.70      # 70% of ideal jet kinetic energy, converging nozzle
-design_jet_d_mm = 7.0     # ~6.1 mm expanded, ~7.1 mm at 12 mm standoff (6.0 for the 3.5 mm throat)
+design_jet_d_mm = 7.0     # ~6.15 mm expanded at 79 psig, ~7.1 mm at 12 mm standoff
 standoff_mm = 12.0
 count = 1
 cd = 0.95
@@ -53,5 +58,5 @@ t_noload = 0.48
 r_load = 20.0
 
 [build]
-material = "bambu_paht_cf"   # key into hackallax.materials
+material = "hp_mjf_pa12"     # SLS PA12 wheel (on hand); key into hackallax.materials
 printer = "bambu_x1c"        # key into hackallax.materials printer table

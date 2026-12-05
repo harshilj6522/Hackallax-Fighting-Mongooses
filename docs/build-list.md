@@ -32,7 +32,7 @@ Print the Pelton in SLS PA12 in the 9 pm slot. Put two wheels in the batch if th
 
 Recommended bucket (STEP files and drawing in `cad/`, built by `hackallax/cad/pelton_bucket.py`):
 
-- 4.0 mm nozzle throat, 7 mm design jet.
+- 5.0 mm nozzle throat with the 120 psig regulator (4.0 mm without it), 7 mm design jet.
 - 24 buckets on a 200 mm pitch diameter, pitch 26.2 mm, tip diameter 217.5 mm.
 - Bucket width 28 mm (4.0 jet d), radial length 17.5 mm (2.5 d), cup depth 7 mm (1.0 d), wall 2 mm.
 - 165 deg bucket (15 deg lip exit angle), 30 deg splitter, notch 8 mm wide and 4.5 mm deep from the tip.
@@ -96,7 +96,7 @@ Direct drive on the generator's spline socket was the notes' fallback, at about 
 
 ## Air path
 
-The quick-connect's 5 mm bore is the narrowest point at the tank side. Anything narrower downstream becomes the new choke and costs power.
+The supply is a 120 psig regulator at the tank, then the hose and the quick-connect. The quick-connect's 5 mm bore is the narrowest point. Anything narrower downstream becomes the new choke and costs power. The table below was worked out before the regulator was known (unregulated blowdown, 3.5 and 4.0 mm throats). The same point holds with the regulator: a narrow line costs power. `docs/nozzle.md` has the regulated numbers and the 5.0 mm throat.
 
 Simulated run, nominal losses, 20 ohm placeholder load:
 
@@ -109,9 +109,9 @@ Simulated run, nominal losses, 20 ohm placeholder load:
 So:
 
 - Screw the nozzle body directly onto the inlet fitting with no plastic line in between. If a line is needed to reach the wheel, use the largest bore available and keep it short.
-- A 4.0 mm throat beats 3.5 mm by about 30 W average and 150 W peak on the direct connection.
+- With the regulator, a 5.0 mm throat is best (about 394 W average, 593 W best 1 s at 4:1 and nominal windage).
 - Check the pressure rating printed on the plastic line and on any push-to-connect fittings before using them. Many polyurethane 1/4 in lines and push-to-connect fittings are rated below the 225 psig tank pressure. Nylon tubing is usually rated higher, but read the label.
-- The nozzle sees full tank pressure. Make it from a brass or aluminum 1/4 NPT fitting, such as a male pipe plug or a nipple with a cap. Drill the throat (3.5 or 4.0 mm) on a drill press so it's straight and centred, then lightly chamfer the inlet side. Use thread sealant on the NPT.
+- Design the nozzle body for full tank pressure in case the regulator fails open. Make it from brass or aluminum with a female 1/4 NPT port (see `docs/nozzle.md` and `cad/nozzle.step`). Drill the 5.0 mm throat on a drill press so it's straight and centred, then lightly chamfer the inlet side. Use thread sealant on the NPT.
 - The nozzle bracket is 1/8 in aluminum with slotted holes for about 2 mm of axial adjustment, so the jet can be set on the splitter ridge.
 - Keep the nozzle tip 10 to 15 mm from the buckets.
 

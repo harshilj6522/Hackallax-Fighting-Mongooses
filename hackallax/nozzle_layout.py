@@ -76,12 +76,41 @@ class NozzleLayout:
 
     @property
     def flow_len(self) -> float:
-        """Exit plane back to the bottom of the NPT port (inlet bore start)."""
+        """Flow passages from the exit plane: diverging, land, converging and at least 2 mm of
+        8 mm bore. The bore runs on to `port_start` when the outer taper is longer."""
         return self.diverge_len + self.throat_land + self.converge_len + 2.0e-3  # 2 mm of 8 mm bore
 
     @property
     def overall_len(self) -> float:
         return max(self.flow_len + self.port_depth, self.taper_len + self.port_depth)
+
+    @property
+    def port_start(self) -> float:
+        """Bottom of the NPT port (tap-drill bore), measured upstream from the exit plane.
+
+        The port sits in the full-diameter body, so when the outer taper is longer than the
+        flow passages the 8 mm inlet bore runs on up to it.
+        """
+        return self.overall_len - self.port_depth
+
+    def profile(self) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
+        """Inner (flow + port) and outer radius polylines as (u, r) [m], u upstream from the exit.
+
+        The inner line ends at the port mouth, the outer line runs from the port mouth back
+        to the exit lip, so inner + outer is the closed half-section.
+        """
+        t = math.tan
+        u1 = self.diverge_len
+        u2 = u1 + self.throat_land
+        u3 = u2 + self.converge_len
+        r_tap = self.port["tap_drill"] / 2
+        drill_point = (r_tap - self.inlet_bore / 2) / t(math.radians(59.0))   # 118 deg tap drill
+        inner = [(0.0, self.exit_d / 2), (u1, self.throat_d / 2), (u2, self.throat_d / 2),
+                 (u3, self.inlet_bore / 2), (self.port_start - drill_point, self.inlet_bore / 2),
+                 (self.port_start, r_tap), (self.overall_len, r_tap)]
+        outer = [(self.overall_len, self.body_d / 2), (self.taper_len, self.body_d / 2),
+                 (0.0, self.tip_od / 2)]
+        return inner, outer
 
     # ---- position ------------------------------------------------------------------
     @property
@@ -142,10 +171,16 @@ def _replace(layout: NozzleLayout, **kw) -> NozzleLayout:
 
 def mean_inlet_pressure(cfg: DesignConfig) -> tuple[float, float, float]:
     """Time-averaged nozzle inlet pressure and temperature over the run, and the start pressure."""
+    p, T, p0, _ = inlet_pressures(cfg)
+    return p, T, p0
+
+
+def inlet_pressures(cfg: DesignConfig) -> tuple[float, float, float, float]:
+    """(mean p, mean T, start p, end p) at the nozzle inlet over the run [Pa abs, K]."""
     bd = supply.blowdown(cfg, t_end=cfg.run.duration, nozzle_cd=cfg.nozzle.cd)
     p = float(np.trapezoid(bd.p_nozzle_in, bd.t) / cfg.run.duration)
     T = float(np.trapezoid(bd.T_nozzle_in, bd.t) / cfg.run.duration)
-    return p, T, float(bd.p_nozzle_in[0])
+    return p, T, float(bd.p_nozzle_in[0]), float(bd.p_nozzle_in[-1])
 
 
 def design_nozzle(cfg: DesignConfig | None = None, *, tip_r: float | None = None,
@@ -153,10 +188,10 @@ def design_nozzle(cfg: DesignConfig | None = None, *, tip_r: float | None = None
     """Size the nozzle from the config: exit for the run-mean inlet pressure, wheel geometry
     from the recommended bucket (tip radius = pitch radius + half the bucket length)."""
     cfg = cfg or load_config()
-    p_mean, T_mean, p_start = mean_inlet_pressure(cfg)
+    p_mean, T_mean, p_start, p_end = inlet_pressures(cfg)
     dd = nozzle.design_diverging_section(p_mean, T_mean, cfg.nozzle.throat_d, p_amb=cfg.run.p_ambient,
                                          half_angle_deg=kw.get("diverge_half_angle_deg", 8.0),
-                                         p0_offdesign=np.array([p_start, p_mean, gas.psig_to_pa(60.0)]),
+                                         p0_offdesign=np.array([p_start, p_mean, p_end]),
                                          cd=cfg.nozzle.cd)
     pitch_r = cfg.wheel.pitch_d / 2
     if tip_r is None:
@@ -228,29 +263,16 @@ def bracket_loads(cfg: DesignConfig | None = None) -> dict:
 
 
 def build_step(layout: NozzleLayout, path="cad/nozzle.step"):
-    """Revolved nozzle body (threads not modelled: the port is the 7/16 in tap-drill bore)."""
+    """Revolved nozzle body in mm (threads not modelled: the port is the 7/16 in tap-drill bore).
+
+    The jet axis is X: exit plane at X = 0, port mouth at X = overall length, so the jet
+    leaves towards -X.
+    """
     import cadquery as cq
     from pathlib import Path
 
-    L = layout
-    mm = 1e3
-    # profile in (axial u from exit plane, upstream positive; radius r), mm
-    ri = []
-    u = 0.0
-    ri.append((u, L.exit_d / 2))
-    u += L.diverge_len
-    ri.append((u, L.throat_d / 2))
-    u += L.throat_land
-    ri.append((u, L.throat_d / 2))
-    u += L.converge_len
-    ri.append((u, L.inlet_bore / 2))
-    u += 2.0e-3
-    ri.append((u, L.inlet_bore / 2))
-    ri.append((u, L.port["tap_drill"] / 2))
-    u_end = L.overall_len
-    ri.append((u_end, L.port["tap_drill"] / 2))
-    ro = [(u_end, L.body_d / 2), (L.taper_len, L.body_d / 2), (0.0, L.tip_od / 2)]
-    pts = [(p[0] * mm, p[1] * mm) for p in ri + ro]
+    inner, outer = layout.profile()
+    pts = [(u * 1e3, r * 1e3) for u, r in inner + outer]
     prof = cq.Workplane("XY").polyline(pts).close()
     solid = prof.revolve(360, (0, 0, 0), (1, 0, 0)).val()
     Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -270,7 +292,7 @@ def report(cfg: DesignConfig | None = None, simulate_runs: bool = True) -> str:
         f"design inlet {gas.pa_to_psig(p_mean):.0f} psig = run mean)",
         f"  converge {lay.converge_half_angle_deg:.0f} deg half angle, {lay.converge_len * 1e3:.1f} mm; "
         f"land {lay.throat_land * 1e3:.1f} mm; diverge {lay.diverge_half_angle_deg:.0f} deg, {lay.diverge_len * 1e3:.1f} mm",
-        f"  off-design p_exit/p_amb at start / mean / 60 psig: "
+        f"  off-design p_exit/p_amb at start / mean / end of run: "
         + ", ".join(f"{v:.2f}" for v in np.atleast_1d(dd.p_exit_over_amb))
         + f"; separation flagged: {bool(np.any(dd.separation_likely))}",
         f"  tip OD {lay.tip_od * 1e3:.1f} mm, outer taper {lay.taper_half_angle_deg:.0f} deg to a {lay.body_d * 1e3:.0f} mm body, "
@@ -284,14 +306,16 @@ def report(cfg: DesignConfig | None = None, simulate_runs: bool = True) -> str:
         f"  minimum standoff for {lay.gap * 1e3:.1f} mm clearance: {ms * 1e3:.1f} mm; "
         f"clearance at the chosen standoff {lay.min_clearance * 1e3:.2f} mm",
         "",
-        "Body pressure (start, gauge)",
+        "Body pressure (gauge). Design case: full tank pressure, in case the regulator fails open",
     ]
-    pg = p_start - gas.P_ATM
-    for name, od in (("port wall at NPT root", lay.body_d), ("tip at the throat", lay.tip_od + 2 * lay.diverge_len * math.tan(math.radians(lay.taper_half_angle_deg)))):
-        bore = lay.port["tap_drill"] if "NPT" in name else lay.throat_d
-        sres = body_stress(pg, bore, od)
-        lines.append(f"  {name}: bore {bore * 1e3:.1f} / OD {od * 1e3:.1f} mm, hoop {sres['hoop'] / 1e6:.1f} MPa, "
-                     f"von Mises {sres['von_mises'] / 1e6:.1f} MPa")
+    for label, pg in (("running (start of run)", p_start - gas.P_ATM),
+                      ("full tank", cfg.tank.p0 - gas.P_ATM)):
+        port = body_stress(pg, lay.port["major_d"], lay.body_d)
+        tip = body_stress(pg, lay.throat_d, lay.tip_od + 2 * lay.diverge_len
+                          * math.tan(math.radians(lay.taper_half_angle_deg)))
+        lines.append(f"  {label}, {gas.pa_to_psig(pg + gas.P_ATM):.0f} psig: hoop at the NPT thread root "
+                     f"({lay.port['major_d'] * 1e3:.1f} mm in {lay.body_d * 1e3:.0f} mm) {port['hoop'] / 1e6:.1f} MPa, "
+                     f"at the throat {tip['hoop'] / 1e6:.1f} MPa")
     if simulate_runs:
         lines += ["", "Standoff sweep (start of run; avg and best 1 s from full simulated runs)",
                   "  standoff  jet@contact  jet@square  x/d  KE lost  clearance  fits   avg W  best 1 s W"]

@@ -83,5 +83,23 @@ def test_printers():
 
 def test_baseline_config_keys_resolve():
     cfg = load_config()
-    assert mat.get_material(cfg.material).process == "fdm"
+    assert mat.get_material(cfg.material).process == "sls"
     assert mat.get_printer(cfg.printer).key == "bambu_x1c"
+
+
+def test_ppa_cf_entry():
+    m = mat.get_material("bambu_ppa_cf")
+    assert m.process == "fdm"
+    assert m.evidence == "tds-excerpt" and not m.verified
+    assert m.density == pytest.approx(1250.0)
+    assert m.tensile_xy == pytest.approx(168e6)
+    assert m.tensile_z == pytest.approx(57e6)
+    assert m.modulus_xy == pytest.approx(11.8e9)
+    assert m.tensile_z < m.tensile_xy and m.modulus_z < m.modulus_xy
+    assert m.hdt_045 > 200.0
+    # Guessed fields must be flagged.
+    for f in ("conditioned_strength_factor", "conditioned_modulus_factor", "poisson"):
+        assert f in m.unverified_fields
+    # Highest in-plane allowable rim speed of the printable options on hand.
+    for other in ("bambu_pa6_cf", "hp_mjf_pa12", "bambu_pla_basic"):
+        assert mat.max_rim_speed(m, condition="conditioned") > mat.max_rim_speed(other, condition="conditioned")

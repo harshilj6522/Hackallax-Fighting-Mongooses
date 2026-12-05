@@ -67,6 +67,29 @@ evidence = "tds-excerpt"
 unverified_fields = ["poisson", "max_service_c", "conditioned_strength_factor", "conditioned_modulus_factor"]
 notes = "Density 1.09 g/cm3 and drying 80 C 10 h from the Bambu store page excerpt. Highest XY strength of the list but Z is under half of XY, and PA6 loses a lot of strength and stiffness once it takes up water."
 
+[materials.bambu_ppa_cf]
+name = "Bambu PPA-CF (polyphthalamide, carbon filled)"
+process = "fdm"
+density_kg_m3 = 1250.0       # 1.25 g/cm3, Bambu store page excerpt (also a Taiwanese retailer)
+tensile_xy_mpa = 168.0       # 168 +/- 4, TDS V1.0 copy and store page excerpts
+tensile_z_mpa = 57.0         # 57 +/- 5, TDS V1.0 copy excerpt
+modulus_xy_mpa = 11800.0     # 11800 +/- 670, TDS V1.0 copy excerpt (bending modulus 9860 +/- 480 on the store page)
+modulus_z_mpa = 4300.0       # 4300 +/- 340, TDS V1.0 copy excerpt
+poisson = 0.36
+elongation_xy_pct = 3.2      # 3.2 +/- 0.4, store page excerpt
+elongation_z_pct = 0.9       # 0.9 +/- 0.2, TDS V1.0 copy excerpt
+hdt_045_c = 227.0            # store pages; the JP store states the 0.45 MPa load
+max_service_c = 180.0
+conditioned_strength_factor = 0.85
+conditioned_modulus_factor = 0.85
+print_notes = "Dry in an oven at 100-140 C for 8-12 h (Bambu store page); the bed-dryer route (about 110 C, 12 h) is less effective. Print and store below 20 % RH, sealed with desiccant. Hardened steel nozzle required. Enclosed printer with a hot chamber. Specimens in the TDS were NOT annealed, unlike the other Bambu nylons, so annealing is not needed to reach these values."
+cost_note = "Sold on 0.75 kg spools. Price not checked; likely the most expensive filament on hand."
+source = "https://www.additive-x.com/shop/mpattachments/file/viewonline/id/916/product_id/2729"
+verified = false
+evidence = "tds-excerpt"
+unverified_fields = ["poisson", "max_service_c", "conditioned_strength_factor", "conditioned_modulus_factor"]
+notes = "XY/Z tensile and modulus and Z elongation from search excerpts of a third-party copy of the Bambu PPA-CF TDS V1.0 (additive-x.com); density, XY elongation, HDT, impact (41.7 +/- 2.8 kJ/m2), bending (208 +/- 6 MPa, 9860 MPa) and drying from Bambu store page excerpts (us/eu/jp.store.bambulab.com/products/ppa-cf). HDT at 1.8 MPa and a water absorption figure were not found. Very stiff and strong in XY but brittle (3 % XY, under 1 % Z elongation) and Z is a third of XY. PPA absorbs less water than PA6; the 0.85 conditioned factors are guesses."
+
 [materials.bambu_pa6_gf]
 name = "Bambu PA6-GF (nylon 6, glass filled)"
 process = "fdm"

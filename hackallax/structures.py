@@ -199,8 +199,13 @@ class RotorDesign:
 
     @classmethod
     def from_config(cls, cfg, **overrides) -> "RotorDesign":
-        """Build from a hackallax.config.DesignConfig (pitch diameter, belt ratio), rest default."""
+        """Build from a hackallax.config.DesignConfig (pitch diameter, belt ratio, bucket count and
+        width when set), rest default."""
         kw = dict(pitch_d=cfg.wheel.pitch_d, belt_ratio=cfg.wheel.belt_ratio)
+        if getattr(cfg.wheel, "bucket_count", None):
+            kw["n_buckets"] = cfg.wheel.bucket_count
+        if getattr(cfg.wheel, "bucket_width", None):
+            kw["bucket_width"] = cfg.wheel.bucket_width
         scale = cfg.wheel.pitch_d / 0.200
         if abs(scale - 1.0) > 1e-9:
             kw.update(outer_d=0.224 * scale, disc_outer_r=0.086 * scale,
