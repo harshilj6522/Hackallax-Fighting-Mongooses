@@ -1,0 +1,24 @@
+# Notes for Claude
+
+This repo holds sizing and simulation tools for a Hackallax entry: a compressed-air Pelton wheel driving a brushed DC generator. Start with `README.md`. Its "Current design" table and "Design log" explain every decision so far and which module backs each number.
+
+## Working in this repo
+
+- Python package `hackallax` (numpy, scipy, matplotlib). CAD scripts in `hackallax/cad/` need CadQuery (`pip install -e ".[dev,cad]"`).
+- Run the tests with `python -m pytest -q` before committing. Tests that check against the original design notes use `config.notes_config()`, not the baseline.
+- The design lives in `hackallax/data/baseline.toml`. Change it there, then rerun `python -m hackallax.simulate` and the CAD scripts (`python -m hackallax.cad.pelton_bucket`, `python -m hackallax.cad.nozzle_drawing`) so `cad/` matches.
+- Units are SI inside the package. The CAD modules work in mm.
+- When the design changes, update the README "Current design" table and add to the design log, with the reasoning and numbers. Keep `docs/` consistent with the baseline.
+- Material and bearing datasheet values are marked `verified = false` where they were not read from the source. Don't present them as checked.
+- Work on `main` unless asked otherwise; commit and push when a piece of work is done and tested.
+
+## Team setup and constraints
+
+- Supply: 15 gal tank at 225 psig, no compressor. A 120 psig regulator at the tank, then a 1/4 in hose and quick-connects (5 mm minimum bore) to the engine. The nozzle takes a 1/4 NPT male quick-connect plug.
+- Score: electrical power into the load, 30 s average and best 1 s. Another team member owns the generator and electronics; the generator in `simulate` is a placeholder.
+- On hand: FDM PA6-CF, PPA-CF and PLA (Bambu H2S), an SLS printer with PA12 only, 608 bearings, 8 mm linear rod and holders, 1/4 in pneumatic connectors and plastic line, 1/8 in laser-cut aluminum sheet, bolts, sandpaper, files.
+- No belt is available. The drive is moving to spur gears laser cut from the aluminum sheet (work in progress: `hackallax/gears.py`, `docs/gears.md`, then swap the belt loss for the gear mesh loss in `losses`/`simulate`). The baseline config still says belt.
+
+## Writing style for docs and replies
+
+Plain, specific prose. Sentence-case headings. No marketing tone, no "It's not X, it's Y", no bold-first bullet lists, few em dashes, no stacked rhetorical questions or announcing what a section will do. Give numbers with their assumptions and say which are guesses.
