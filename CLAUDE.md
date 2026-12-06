@@ -17,7 +17,7 @@ This repo holds sizing and simulation tools for a Hackallax entry: a compressed-
 - Supply: 15 gal tank at 225 psig, no compressor. A 120 psig regulator at the tank, then a 1/4 in hose and quick-connects (5 mm minimum bore) to the engine. The nozzle takes a 1/4 NPT male quick-connect plug.
 - Score: electrical power into the load, 30 s average and best 1 s. Another team member owns the generator and electronics (`electronics`).
 - On hand: FDM PA6-CF, PPA-CF and PLA (Bambu H2S), an SLS printer with PA12 only, 608 bearings, 8 mm linear rod and holders, 1/4 in pneumatic connectors and plastic line, 1/8 in laser-cut aluminum sheet, bolts, sandpaper, files.
-- No belt is available. The drive is a laser-cut aluminum spur gear pair, 16/97 (6.06:1) on 4+3 plates in a bay outside the housing wall, modelled in `gears` with the mesh loss applied in `losses`/`simulate` (`[drive] type = "gears"` in the baseline).
+- No belt is available. The drive is a laser-cut aluminum spur gear pair, 15/98 (6.53:1) on 4+3 plates, the 98T gear keyed on the dyno spline (`cad/gearbox/`), modelled in `gears` with the mesh loss applied in `losses`/`simulate` (`[drive] type = "gears"` in the baseline).
 - The generator is the Baldor 2 hp dyno motor into one 10 ohm resistor (`electronics`, `docs/electronics.md`). The challenge only allows the four dyno motors.
 - Open measurements are listed at the end of the README.
 

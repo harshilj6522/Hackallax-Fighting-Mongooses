@@ -37,9 +37,9 @@ The design lives in `hackallax/data/baseline.toml`. Edit it (or a copy passed to
 | Wheel | Pelton, PA6-CF printed on the H2S (SLS PA12 as backup), 200 mm pitch diameter, 24 buckets 28 x 17.5 x 7 mm, 165 deg, 217.5 mm over the tips |
 | Housing | Aluminum containment band, PA6-CF shroud 1 to 2 mm off the bucket tips, open sides for the exhaust |
 | Bearings | Two 608s (seals pulled, oiled) on a stationary 8 mm rod; the pinion bolts to the wheel hub |
-| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, 20 deg, 4+3 plates (pinion+gear). 16/97 teeth (6.06:1, wheel rpm / generator rpm, hunting tooth, +0.1/-0.1 profile shift), 113 mm centers, 198 mm gear OD, in a gear bay outside the housing wall; 17/86 (5:1) is the fallback. See `docs/gears.md` |
+| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, 20 deg, 4+3 plates (pinion+gear). 15/98 teeth (6.53:1, wheel rpm / generator rpm), +0.12/-0.12 profile shift, 113 mm centers, 200 mm gear OD keyed straight onto the dyno spline (team Fusion design, `cad/gearbox/`). See `docs/gears.md` |
 | Generator | Baldor 2 hp dyno motor (CDP3590) into one 10 ohm resistor, chosen in `docs/electronics.md` |
-| Simulated run | 487 W average, 733 W best 1 s with 16/97 gears and the one-piece wheel (mesh loss 3.3%, nominal windage with the shroud); 16/96 gave 485 / 731 W at 7,530 rpm wheel, 1,255 rpm generator, 86 V, 8.6 A. 556 / 849 W with low windage |
+| Simulated run | 496 W average, 740 W best 1 s with 15/98 gears, wheel peak 8,250 rpm, generator 1,263 rpm, 8.6 A. Earlier: 487 W average, 733 W best 1 s with 16/97 gears and the one-piece wheel (mesh loss 3.3%, nominal windage with the shroud); 16/96 gave 485 / 731 W at 7,530 rpm wheel, 1,255 rpm generator, 86 V, 8.6 A. 556 / 849 W with low windage |
 | Belt for comparison | The old 5:1 belt with a 20 ohm load gave 495 / 740 W; the same ratio on gears gives 492 / 735 W |
 
 ## Design log
@@ -119,6 +119,10 @@ The dyno motor ends in the organizers' male spline, so the 97-tooth gear bolts t
 ### Frame on the dyno
 
 The mount plate bolts to the dyno face (M5 holes slotted ±1 mm for backlash) and carries the wheel-rod hole 113 mm away. Laying out the stack showed that the gear hub on the spline reaches 32 mm inside the bucket tip circle, so the wheel cannot sit beside the gear as first drawn. The wheel now sits past the hub end, with its mid-plane about 75 mm from the dyno face, and the pinion reaches back to the gear plane on a PA6-CF tube from the wheel hub, with one 608 in the pinion and one in the wheel hub. Four 39.5 mm M5 standoffs join the mount plate to the housing gear-side wall, placed outside the gear's swept circle. 4:1 (16/65) was checked: with the one 10 ohm resistor it gives 344 / 536 W, about 30% down, because the generator brakes the wheel too hard; with about 23 ohm it gives 473 / 719 W. `cad.frame` makes the plates and `docs/frame.md` has the stack-up and loads.
+
+### 15/98 gears and presentation figures
+
+The team's Fusion gearbox (`cad/gearbox/`) moved to 15/98, 6.53:1, at the same 113 mm centers, with the 98-tooth gear keyed directly onto the dyno spline and no printed hub. The baseline now uses it: 496 W average and 740 W best 1 s, about 9 W better than 16/97. A ratio sweep shows the 30 s average is flat from about 6.4 to 7.2:1 at nominal windage, so 6.53:1 sits on the plateau; the pinion bending margin on 4 plates is +116% and mesh loss about 3.5%. `python -m hackallax.figures` writes slide figures for the design story to `presentation/figures/`, with talking points in `presentation/README.md`. The frame drawings (`cad.frame`) still assume the printed hub and need updating for the keyed gear.
 
 ### Bearings
 

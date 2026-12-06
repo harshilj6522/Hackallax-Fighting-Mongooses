@@ -49,12 +49,12 @@ turgo_blade_inlet_deg = 24.3   # power-weighted compromise over the run
 type = "gears"            # "gears" (laser-cut spur pair below) or "belt" (old timing belt model)
 
 [gears]
-# Laser-cut 1/8 in aluminum, module 2, 20 deg. Pinion bolts to the wheel hub, gear carries the
-# generator spline socket. 16/97 = 6.06:1 (hunting tooth), chosen with the Baldor 2 hp and one
-# 10 ohm resistor (docs/electronics.md). Profile shift +0.1 pinion / -0.1 gear against undercut.
-# 17/86 = 5:1 is the fallback. See docs/gears.md.
-z_pinion = 16
-z_gear = 97
+# Laser-cut 1/8 in aluminum, module 2, 20 deg. 15/98 = 6.53:1 at 113 mm centers, from the
+# team's Fusion "Gear Box Assy" (cad/gearbox). Pinion +0.12 / gear -0.12 profile shift.
+# The 98T gear keys straight onto the dyno spline (no printed hub). 16/97 was the previous
+# baseline. See docs/gears.md.
+z_pinion = 15
+z_gear = 98
 module_mm = 2.0
 pressure_angle_deg = 20.0
 plates_pinion = 4
