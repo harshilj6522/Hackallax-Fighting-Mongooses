@@ -12,6 +12,8 @@ All checks use 822 W of shaft power at 8,700 rpm on the wheel. That is the 740 W
 
 ## Pairs
 
+The final pair is 19/98 (5.16:1) at 117.26 mm working centers, from the team's Fusion design in `cad/gearbox/`. The table below is the earlier comparison; README's design log has the 19/98 numbers and the load it needs.
+
 Module 2, 20 deg pressure angle, full-depth teeth. The pinion root has to be at least about 24.4 mm to clear the hub bolts. Checked at 822 W and 8,700 rpm.
 
 | Pair | Ratio | Plates | Centers | Pinion OD / root | Gear OD | Pitch speed | Lewis stress | Pinion margin | Contact stress | Mesh loss | Bearing load |

@@ -37,9 +37,9 @@ The design lives in `hackallax/data/baseline.toml`. Edit it (or a copy passed to
 | Wheel | Pelton, PA6-CF printed on the H2S (SLS PA12 as backup), 200 mm pitch diameter, 24 buckets 28 x 17.5 x 7 mm, 165 deg, 217.5 mm over the tips |
 | Housing | Aluminum containment band, PA6-CF shroud 1 to 2 mm off the bucket tips, open sides for the exhaust |
 | Bearings | Two 608s (seals pulled, oiled) on a stationary 8 mm rod; the pinion bolts to the wheel hub |
-| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, 20 deg, 4+3 plates (pinion+gear). 15/98 teeth (6.53:1, wheel rpm / generator rpm), +0.12/-0.12 profile shift, 113 mm centers, 200 mm gear OD keyed straight onto the dyno spline (team Fusion design, `cad/gearbox/`). See `docs/gears.md` |
+| Drive | Final: laser-cut 1/8 in aluminum spur gears, module 2, 20 deg, 4+3 plates (pinion+gear). 19/98 teeth (5.16:1, wheel rpm / generator rpm), pinion +0.25 and gear -0.12 profile shift, 117.26 mm working centers (set about 117.4 for backlash), 200 mm gear keyed straight onto the dyno spline, 19T pinion on a second wheel flange outside the housing wall (`cad/gearbox/`). See `docs/gears.md` |
 | Generator | Baldor 2 hp dyno motor (CDP3590) into one 10 ohm resistor, chosen in `docs/electronics.md` |
-| Simulated run | 496 W average, 740 W best 1 s with 15/98 gears, wheel peak 8,250 rpm, generator 1,263 rpm, 8.6 A. Earlier: 487 W average, 733 W best 1 s with 16/97 gears and the one-piece wheel (mesh loss 3.3%, nominal windage with the shroud); 16/96 gave 485 / 731 W at 7,530 rpm wheel, 1,255 rpm generator, 86 V, 8.6 A. 556 / 849 W with low windage |
+| Simulated run | 19/98 into one 10 ohm resistor: 447 W average, 683 W best 1 s, wheel 6,260 rpm, generator 1,210 rpm, 8.3 A. Into 18 ohm: 496 / 742 W, wheel 8,570 rpm, 6.4 A. 15/98 into 10 ohm gave 496 / 740 W. Earlier: 487 W average, 733 W best 1 s with 16/97 gears and the one-piece wheel (mesh loss 3.3%, nominal windage with the shroud); 16/96 gave 485 / 731 W at 7,530 rpm wheel, 1,255 rpm generator, 86 V, 8.6 A. 556 / 849 W with low windage |
 | Belt for comparison | The old 5:1 belt with a 20 ohm load gave 495 / 740 W; the same ratio on gears gives 492 / 735 W |
 
 ## Design log
@@ -123,6 +123,12 @@ The mount plate bolts to the dyno face (M5 holes slotted ±1 mm for backlash) an
 ### 15/98 gears and presentation figures
 
 The team's Fusion gearbox (`cad/gearbox/`) moved to 15/98, 6.53:1, at the same 113 mm centers, with the 98-tooth gear keyed directly onto the dyno spline and no printed hub. The baseline now uses it: 496 W average and 740 W best 1 s, about 9 W better than 16/97. A ratio sweep shows the 30 s average is flat from about 6.4 to 7.2:1 at nominal windage, so 6.53:1 sits on the plateau; the pinion bending margin on 4 plates is +116% and mesh loss about 3.5%. `python -m hackallax.figures` writes slide figures for the design story to `presentation/figures/`, with talking points in `presentation/README.md`. The frame drawings (`cad.frame`) still assume the printed hub and need updating for the keyed gear.
+
+### Final gear ratio, 19/98
+
+The team settled on 19/98, 5.16:1 (`cad/gearbox/pinion_19T.step`). The pinion moved onto a second wheel flange outside the housing wall, and the 15-tooth root was smaller than that flange's 32 mm disc, so the gear tips would have hit it; 19 teeth clear it. The +0.25 pinion shift avoids undercut and opens the centers to 117.26 mm. The bigger pinion lifts its bending margin to about +138%.
+
+The lower ratio changes the generator match. Into the single 10 ohm resistor the generator brakes the wheel to about 6,260 rpm and the run drops to 447 W average, 683 W best 1 s, about 50 W below 15/98. Raising the load recovers it: 15 ohm gives 491 / 740 W and 18 ohm 496 / 742 W at 6.4 A. At 5.16:1 the drag b = Ke² / (N² (Rw + RL)) needs RL + Rw to grow by (6.53 / 5.16)², about 1.6 times, which is why 15 to 20 ohm matches what 10 ohm did at 6.53:1. The resistor choice is the electronics side's call; `baseline.toml` keeps 10 ohm until they change it. Wheel speed at 18 ohm (8,570 rpm) stays inside the burst margin; a load disconnect still runs away toward 15,300 rpm whatever the ratio.
 
 ### Bearings
 

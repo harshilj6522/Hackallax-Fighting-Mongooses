@@ -40,7 +40,7 @@ plt.rcParams.update({
 
 def _fig(title: str, subtitle: str, note: str, nrows=1, ncols=1, **kw):
     fig, ax = plt.subplots(nrows, ncols, figsize=SIZE, **kw)
-    fig.subplots_adjust(top=0.84, bottom=0.14, left=0.08, right=0.95)
+    fig.subplots_adjust(top=0.84, bottom=0.16, left=0.08, right=0.95)
     fig.text(0.08, 0.95, title, fontsize=22, weight="bold", color=INK, va="top")
     fig.text(0.08, 0.895, subtitle, fontsize=13, color=INK2, va="top")
     fig.text(0.08, 0.03, note, fontsize=9.5, color=INK2, va="bottom", wrap=True)
@@ -69,7 +69,7 @@ def _run(cfg, windage="nominal", dt=5e-3):
 
 
 BASE_NOTE = ("Model: hackallax.simulate, 15 gal tank at 225 psig, 120 psig regulator, 5 mm hose restriction (Cd 0.7, guessed), "
-             "5.0 mm throat, 200 mm Pelton with 24 buckets and shroud, 15/98 aluminum gears, Baldor 2 hp into 10 ohm.")
+             "5.0 mm throat, 200 mm Pelton with 24 buckets and shroud, 19/98 (5.16:1) aluminum gears, Baldor 2 hp into 10 ohm.")
 
 
 # ---------------------------------------------------------------- 1. run timeline
@@ -187,17 +187,17 @@ def fig_throat():
 
 # ---------------------------------------------------------------- 4. gear ratio
 def fig_ratio():
-    zg = list(range(56, 121, 4)) + [98]
-    zg = sorted(set(zg))
+    zp = 19
+    zg = sorted(set(list(range(72, 153, 6)) + [98, 124]))  # 124/19 = 6.53, the old 15/98 ratio
     out = {"nominal": [], "low": []}
     for w in out:
         for g in zg:
-            r = _run(_cfg(**{"gears.z_pinion": 15, "gears.z_gear": g}), windage=w)
+            r = _run(_cfg(**{"gears.z_pinion": zp, "gears.z_gear": g}), windage=w)
             out[w].append(r.average_power)
-    N = np.array(zg) / 15
-    fig, ax = _fig("With one 10 ohm resistor the Baldor wants about 6.5:1",
-                   "30 s average vs gear ratio. Below 6:1 the generator brakes the wheel; from 6.4 to 7.2:1 the curve is flat, and higher ratios only spin the wheel faster",
-                   BASE_NOTE + " Pinion 15 teeth; gear teeth swept. Bucket windage coefficient 0.10 nominal, 0.04 low (both estimates).")
+    N = np.array(zg) / zp
+    fig, ax = _fig("On 10 ohm the Baldor prefers about 6.5:1; 5.16:1 costs about 50 W",
+                   "30 s average vs gear ratio into one 10 ohm resistor. Below 6:1 the generator holds the wheel back; 6.4 to 7.2:1 is flat",
+                   BASE_NOTE + " Gear teeth swept on a 19T pinion. Bucket windage coefficient 0.10 nominal, 0.04 low (estimates).")
     ax.fill_between(N, out["nominal"], out["low"], color=BLUE, alpha=0.12, lw=0)
     ax.plot(N, out["low"], color=AQUA, marker="o", ms=6)
     ax.plot(N, out["nominal"], color=BLUE, marker="o", ms=6)
@@ -205,8 +205,11 @@ def fig_ratio():
     ax.text(N[-1] + 0.06, out["nominal"][-1], "nominal windage", color=INK, va="center")
     j = zg.index(98)
     ax.scatter([N[j]], [out["nominal"][j]], s=140, color=BLUE, edgecolor="white", lw=2, zorder=5)
-    ax.annotate(f"15/98 = 6.53:1\n{out['nominal'][j]:.0f} W", (N[j], out["nominal"][j]),
-                (N[j] + 0.4, out["nominal"][j] - 110), color=INK, arrowprops=dict(arrowstyle="-", color=INK2))
+    ax.annotate(f"final 19/98 = 5.16:1\n{out['nominal'][j]:.0f} W", (N[j], out["nominal"][j]),
+                (N[j] + 0.3, out["nominal"][j] - 130), color=INK, arrowprops=dict(arrowstyle="-", color=INK2))
+    k = zg.index(124)
+    ax.annotate(f"6.53:1 (old 15/98)\n{out['nominal'][k]:.0f} W", (N[k], out["nominal"][k]),
+                (N[k] + 0.3, out["nominal"][k] - 130), color=INK2, arrowprops=dict(arrowstyle="-", color=INK2))
     ax.set_xlabel("Gear ratio, wheel rpm / generator rpm")
     ax.set_ylabel("30 s average, W")
     ax.set_xlim(N[0] - 0.1, N[-1] + 1.1)
@@ -214,9 +217,41 @@ def fig_ratio():
     _save(fig, "04_gear_ratio")
 
 
+# ---------------------------------------------------------------- 4b. load at 5.16:1
+def fig_load():
+    Rs = [8, 10, 12, 14, 16, 18, 20, 22, 25, 28]
+    avg, pk, amps = [], [], []
+    for R in Rs:
+        r = _run(_cfg(**{"generator.r_load": float(R)}))
+        avg.append(r.average_power)
+        pk.append(r.peak_1s[0])
+        amps.append(float(np.nanmax(r.current)))
+    fig, ax = _fig("At 5.16:1, a 15 to 20 ohm load wins the 50 W back",
+                   "19/98 gears with the Baldor 2 hp: electrical power vs load resistance",
+                   BASE_NOTE.replace(" into 10 ohm", "") + " Nominal windage. Peak current stays under the 10 A rating in every case.")
+    ax.axvspan(15, 20, color=AQUA, alpha=0.12, lw=0)
+    ax.plot(Rs, pk, color=ORANGE, marker="o", ms=8)
+    ax.plot(Rs, avg, color=BLUE, marker="o", ms=8)
+    ax.text(Rs[-1] + 0.4, pk[-1], "best 1 s", color=INK, va="center")
+    ax.text(Rs[-1] + 0.4, avg[-1], "30 s average", color=INK, va="center")
+    j = Rs.index(10)
+    ax.annotate(f"one 10 ohm resistor: {avg[j]:.0f} W avg, {amps[j]:.1f} A", (10, avg[j]), (10.5, avg[j] - 140),
+                color=INK, arrowprops=dict(arrowstyle="-", color=INK2))
+    i = int(np.argmax(avg))
+    ax.annotate(f"{Rs[i]} ohm: {avg[i]:.0f} W avg, {amps[i]:.1f} A", (Rs[i], avg[i]), (Rs[i] + 0.5, avg[i] - 90),
+                color=INK, arrowprops=dict(arrowstyle="-", color=INK2))
+    ax.text(17.5, 30, "15 to 20 ohm", ha="center", color=INK2)
+    ax.set_xlabel("Load resistance, ohm")
+    ax.set_ylabel("Electrical power, W")
+    ax.set_xlim(7, 32)
+    ax.set_ylim(0, max(pk) * 1.15)
+    _save(fig, "04b_load_resistance")
+
+
 # ---------------------------------------------------------------- 5. gear pairs
 def fig_gear_pairs():
-    pairs = [("15/98, baseline", gears.GearPair(15, 98, plates_pinion=4, plates_gear=3)),
+    pairs = [("19/98 (5.16:1), final", gears.GearPair(19, 98, plates_pinion=4, plates_gear=3)),
+             ("15/98 (6.53:1), 4+3", gears.GearPair(15, 98, plates_pinion=4, plates_gear=3)),
              ("16/97, 4+3", gears.GearPair(16, 97, plates_pinion=4, plates_gear=3)),
              ("16/96, 3+3", gears.GearPair(16, 96)),
              ("17/86 (5:1), 4+3", gears.GearPair(17, 86, plates_pinion=4, plates_gear=3)),
@@ -230,7 +265,7 @@ def fig_gear_pairs():
     names = [p[0] for p in pairs][::-1]
     marg = [100 * p[1].bending_margin(822, 8700) for p in pairs][::-1]
     loss = [100 * p[1].mesh_loss_fraction() for p in pairs][::-1]
-    cols = [BLUE if n.startswith("15/98") else MUTED for n in names]
+    cols = [BLUE if n.startswith("19/98") else MUTED for n in names]
     y = np.arange(len(names))
     axs[0].barh(y, marg, color=cols, height=0.6)
     axs[0].set_yticks(y, names)
@@ -307,7 +342,7 @@ def fig_buckets():
     _save(fig, "07_bucket_layouts")
 
 
-FIGURES = {"run": fig_run, "power": fig_power_flow, "throat": fig_throat, "ratio": fig_ratio,
+FIGURES = {"run": fig_run, "power": fig_power_flow, "throat": fig_throat, "ratio": fig_ratio, "load": fig_load,
            "gears": fig_gear_pairs, "buckets": fig_buckets}
 
 

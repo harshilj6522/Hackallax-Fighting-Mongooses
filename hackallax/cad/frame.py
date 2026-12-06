@@ -23,9 +23,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @dataclass
 class Frame:
-    centers: float = 113.0          # 16/97 module 2
-    gear_od: float = 198.0
-    pinion_od: float = 36.0
+    centers: float = 117.26         # 19/98 module 2 with +0.13 total profile shift
+    gear_od: float = 200.0
+    pinion_od: float = 43.0
     plate: float = 3.175
     gap_plate_hub: float = 2.5      # dyno-side plate to hub mouth; pinion face clears the plate
     gear_stack: float = 3 * 3.175
@@ -195,7 +195,7 @@ def stack_drawing(f: Frame, path: Path):
                 arrowprops=dict(arrowstyle="->", color="r"))
     ax.set_aspect("equal"); ax.set_xlim(-45, f.far_wall_in + 40); ax.set_ylim(-150, C + 110)
     ax.set_xlabel("axial distance from the dyno face, mm"); ax.set_ylabel("distance from wheel axis, mm")
-    ax.set_title("Engine on the dyno: axial stack, 16/97 gears (section through both axes)")
+    ax.set_title("Engine on the dyno: axial stack, 19/98 gears (section through both axes)")
     ax.grid(alpha=0.2); fig.tight_layout(); fig.savefig(path, dpi=150); plt.close(fig)
 
 
