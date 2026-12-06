@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 *.png
 !cad/*.png
+!presentation/figures/*.png
