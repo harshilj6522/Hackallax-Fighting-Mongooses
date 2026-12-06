@@ -209,6 +209,7 @@ python -m hackallax.cadgen.frame            # cad/archive/frame/
 - `docs/schematic.pdf`: two-page schematic, tank to scored resistor and the 10 ohm load circuit (`python -m hackallax.schematic`)
 - `docs/exploded_view_19-98.png` / `.pdf`: exploded view of the team CAD (mainAssmFINAL) with the critical dimensions and the run point
 - `presentation/media/design_walkthrough_19-98.mp4`: 23 s render of mainAssmFINAL (orbit, 19/98 mesh close-up, run numbers); the motion is slowed down
+- `presentation/media/demo_air_test.mp4`: 31 s phone video of the built engine on air in the test enclosure (H.264 copy of the team's Demo_Video.MOV, 1080 x 1920, 30 fps)
 
 Material, bearing and motor values are marked `verified = false` where they could not be checked against a datasheet or a measurement. Check them before relying on them.
 
