@@ -4,7 +4,7 @@ import pytest
 
 cq = pytest.importorskip("cadquery")
 
-from hackallax.cad.pelton_bucket import BucketParams, build_bucket, build_pair, mass_g  # noqa: E402
+from hackallax.cadgen.pelton_bucket import BucketParams, build_bucket, build_pair, mass_g  # noqa: E402
 
 
 def test_bucket_solid_and_mass():

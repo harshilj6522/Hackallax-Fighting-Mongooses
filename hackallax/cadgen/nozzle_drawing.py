@@ -5,7 +5,7 @@ Produces `cad/nozzle/nozzle.step` (revolved nozzle body from `nozzle_layout.buil
 with its dimensions, a rough meridional section of the wheel through the jet, and a title
 block.
 
-    python -m hackallax.cad.nozzle_drawing
+    python -m hackallax.cadgen.nozzle_drawing
 
 Units are mm in this module. Wheel coordinates follow `hackallax.nozzle_layout`: X radial,
 Y along the jet (bucket square to the jet at Y = 0), Z axial. The main view is drawn with Y
@@ -505,7 +505,7 @@ def drawing(lay: nl.NozzleLayout, dd, bp: BucketParams | None = None, path: str 
                 va="top")
         tb.text(0.13 + col * 0.5, 0.92 - row * 0.235, v, fontsize=8.5, transform=tb.transAxes, va="top")
     tb.add_patch(plt.Rectangle((0, -0.04), 1, 1.04, fill=False, transform=tb.transAxes, lw=1))
-    tb.text(0.995, 0.98, "hackallax.cad.nozzle_drawing", fontsize=7, ha="right", va="top",
+    tb.text(0.995, 0.98, "hackallax.cadgen.nozzle_drawing", fontsize=7, ha="right", va="top",
             transform=tb.transAxes, color="0.4")
 
     path = Path(path)

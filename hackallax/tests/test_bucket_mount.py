@@ -5,7 +5,7 @@ import pytest
 cq = pytest.importorskip("cadquery")
 
 from hackallax import bucket_mount as bmt  # noqa: E402
-from hackallax.cad import pelton_bucket as pb  # noqa: E402
+from hackallax.cadgen import pelton_bucket as pb  # noqa: E402
 
 
 def test_jet_force_and_cycles():
@@ -74,7 +74,7 @@ def test_sorting_reduces_imbalance():
 
 
 def test_cad_outputs(tmp_path):
-    from hackallax.cad import bucket_mount as cbm
+    from hackallax.cadgen import bucket_mount as cbm
     step = cbm.export_step(path=tmp_path / "b.step")
     dxf = cbm.export_dxf(path=tmp_path / "p.dxf")
     assert step.stat().st_size > 1000

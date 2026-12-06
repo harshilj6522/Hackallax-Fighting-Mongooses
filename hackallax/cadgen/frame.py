@@ -10,7 +10,7 @@ the gear plane on a tube from the wheel hub.
 All plates share one 2-D frame: motor axis at the origin, wheel axis at (-centers, 0), seen
 from the motor. Axial positions are from the dyno face, positive toward the engine. mm.
 
-    python -m hackallax.cad.frame
+    python -m hackallax.cadgen.frame
 """
 from __future__ import annotations
 

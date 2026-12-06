@@ -30,7 +30,7 @@ import numpy as np
 try:
     import cadquery as cq
 except ImportError as e:  # pragma: no cover
-    raise ImportError("hackallax.cad needs CadQuery: pip install cadquery") from e
+    raise ImportError("hackallax.cadgen needs CadQuery: pip install cadquery") from e
 
 
 @dataclass
@@ -426,7 +426,7 @@ def drawing(p: BucketParams | None = None, path: str | Path = "pelton_bucket_dra
         tb.text(0.008 + col * 0.5, 0.88 - row * 0.25, f"{k}:", fontsize=9, weight="bold", transform=tb.transAxes)
         tb.text(0.15 + col * 0.5, 0.88 - row * 0.25, v, fontsize=9, transform=tb.transAxes)
     tb.add_patch(plt.Rectangle((0, -0.08), 1, 1.12, fill=False, transform=tb.transAxes, lw=1))
-    tb.text(0.995, 0.0, "hackallax.cad.pelton_bucket", fontsize=7, ha="right", transform=tb.transAxes, color="0.4")
+    tb.text(0.995, 0.0, "hackallax.cadgen.pelton_bucket", fontsize=7, ha="right", transform=tb.transAxes, color="0.4")
 
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

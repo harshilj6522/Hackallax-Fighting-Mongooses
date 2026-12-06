@@ -15,7 +15,7 @@ position:
   under the jet line for the nozzle tip wall. `min_standoff` gives the geometric limit and
   `standoff_sweep` the loss side.
 
-Coordinates (wheel plane, same as hackallax.cad.pelton_bucket):
+Coordinates (wheel plane, same as hackallax.cadgen.pelton_bucket):
     X radial (wheel axis at X = 0), Y along the jet, Z axial. The jet line is X = R (pitch
     radius), travelling +Y; the bucket is square to the jet at Y = 0.
 Lengths in metres unless a name ends in _mm.

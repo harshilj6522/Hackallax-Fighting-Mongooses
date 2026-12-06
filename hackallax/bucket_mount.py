@@ -2,10 +2,10 @@
 
 The one-piece printed wheel is slow to print, so this module checks individually printed
 buckets fastened to 1/8 in (3.175 mm) aluminum plate. Each bucket is the cup from
-`cad.pelton_bucket` (no root block) plus a flat mounting tab that lies in the plane of the
+`cadgen.pelton_bucket` (no root block) plus a flat mounting tab that lies in the plane of the
 disc. Units are SI in the functions; `MountDesign` keeps mm like the CAD modules.
 
-Frame (same as `cad.pelton_bucket`): x radial outward, y tangential (jet direction, the
+Frame (same as `cadgen.pelton_bucket`): x radial outward, y tangential (jet direction, the
 bucket moves toward +y), z axial. The tab is a plate in the x-y plane, `tab_t` thick in z,
 centred on the splitter plane z = 0.
 
@@ -229,7 +229,7 @@ class BucketMass:
 def build_mounted_bucket(m: MountDesign | None = None, holes: bool = True):
     """CadQuery solid of the cup with its flat tab (mm, wheel frame). Fillets are not modelled."""
     import cadquery as cq
-    from .cad import pelton_bucket as pb
+    from .cadgen import pelton_bucket as pb
 
     m = m or MountDesign()
     p = pb.BucketParams()
@@ -294,7 +294,7 @@ def _halfspace(shape, x: float, above: bool = True):
 @lru_cache(maxsize=64)
 def _mass_props_cached(m: MountDesign) -> BucketMass:
     import cadquery as cq
-    from .cad import pelton_bucket as pb
+    from .cadgen import pelton_bucket as pb
     p = pb.BucketParams()
     # first pass at the default y_g to find the CG, then put the bolt group on it
     body = build_mounted_bucket(m)

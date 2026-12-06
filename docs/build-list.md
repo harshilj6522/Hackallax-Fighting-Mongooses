@@ -30,7 +30,7 @@ On hand:
 
 Print the Pelton in SLS PA12 in the 9 pm slot. Put two wheels in the batch if they fit, since the slot is a scheduled one-shot. Add a balancing test disc and a spare set of buckets if the wheel design allows separate buckets.
 
-Recommended bucket (STEP files and drawing in `cad/archive/one-piece-bucket/`, superseded by the bolt-on buckets in `cad/final/`; built by `hackallax/cad/pelton_bucket.py`):
+Recommended bucket (STEP files and drawing in `cad/archive/one-piece-bucket/`, superseded by the bolt-on buckets in `cad/final/`; built by `hackallax/cadgen/pelton_bucket.py`):
 
 - 5.0 mm nozzle throat with the 120 psig regulator (4.0 mm without it), 7 mm design jet.
 - 24 buckets on a 200 mm pitch diameter, pitch 26.2 mm, tip diameter 217.5 mm.

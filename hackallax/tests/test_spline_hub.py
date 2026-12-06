@@ -1,6 +1,6 @@
 import pytest
 
-from hackallax.cad import spline_hub
+from hackallax.cadgen import spline_hub
 
 
 def test_torque_check_low_stress():
@@ -16,7 +16,7 @@ def test_hub_builds():
 
 
 def test_frame_clears_hub_and_gear():
-    from hackallax.cad import frame
+    from hackallax.cadgen import frame
     f = frame.Frame()
     c = f.checks()
     assert f.bucket_in > f.hub_end + 10          # wheel starts past the hub
@@ -29,7 +29,7 @@ def test_frame_clears_hub_and_gear():
 
 def test_frame_plates_build():
     pytest.importorskip("cadquery")
-    from hackallax.cad import frame
+    from hackallax.cadgen import frame
     f = frame.Frame()
     for fn in (frame.mount_plate, frame.gear_wall, frame.far_wall):
         assert fn(f).val().Volume() > 0

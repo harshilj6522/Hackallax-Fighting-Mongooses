@@ -2,7 +2,7 @@
 
 > Archived 2026-12-06. The printed spline hub is superseded: the final CAD (`cad/final/`) keys the 98T gear on the dyno spline with two gear connectors. The hub files are in `cad/archive/spline-hub/`.
 
-The dyno motor ends in the organizers' male spline (`cad/dyno/Spline_Geometry.step`). The 97-tooth gear has to turn it. `hackallax/cad/spline_hub.py` builds a printed hub that carries the organizers' female socket unchanged (it subtracts their socket's inner space, so their 0.25 mm per-face clearance carries over), a flange that the gear plates bolt to, and two 608 pockets. Run `python -m hackallax.cad.spline_hub` to rebuild `cad/spline_hub.step` and `cad/spline_hub.png`.
+The dyno motor ends in the organizers' male spline (`cad/dyno/Spline_Geometry.step`). The 97-tooth gear has to turn it. `hackallax/cadgen/spline_hub.py` builds a printed hub that carries the organizers' female socket unchanged (it subtracts their socket's inner space, so their 0.25 mm per-face clearance carries over), a flange that the gear plates bolt to, and two 608 pockets. Run `python -m hackallax.cadgen.spline_hub` to rebuild `cad/spline_hub.step` and `cad/spline_hub.png`.
 
 ## Torque path
 
@@ -46,7 +46,7 @@ The motor's spline can carry the hub by itself, but with 0.25 mm of clearance th
 
 `cad/dyno/Motor_Mount_Geometry.step` is the organizers' dyno fixture for the small (Pittman) motors: a flat face 150 mm across with four M5 threaded inserts on a 130 mm bolt circle at 0, 90, 180 and 270 deg, and the spline centred, sticking out 33 mm. The engine bolts to that face; the team does not build a motor mount of its own for these motors.
 
-The gear-bay outer plate is the mount plate; it is drawn with the housing walls and standoffs in `hackallax/cad/frame.py` and described in `docs/frame.md`. Its four M5 holes are slotted ±1 mm along the line of centers for backlash, and it carries the wheel-rod hole 113 mm away, cut in the same job. The plate and a 2.5 mm gap leave 26.3 mm of spline in the socket, which raises the flank pressure to about 4.6 MPa.
+The gear-bay outer plate is the mount plate; it is drawn with the housing walls and standoffs in `hackallax/cadgen/frame.py` and described in `docs/frame.md`. Its four M5 holes are slotted ±1 mm along the line of centers for backlash, and it carries the wheel-rod hole 113 mm away, cut in the same job. The plate and a 2.5 mm gap leave 26.3 mm of spline in the socket, which raises the flank pressure to about 4.6 MPa.
 
 ## Still unknown
 

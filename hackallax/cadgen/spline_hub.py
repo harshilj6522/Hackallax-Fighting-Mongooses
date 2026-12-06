@@ -7,7 +7,7 @@ locates the hub radially and never carries torque, so no set screw or flat on th
 Coordinates follow cad/dyno/Spline_Geometry.step: axis along +x, the socket opens at x = 3
 toward the motor. All sizes in mm.
 
-    python -m hackallax.cad.spline_hub      # writes cad/archive/spline-hub/ (superseded: final CAD keys the gear on gear connectors)
+    python -m hackallax.cadgen.spline_hub      # writes cad/archive/spline-hub/ (superseded: final CAD keys the gear on gear connectors)
 """
 from __future__ import annotations
 

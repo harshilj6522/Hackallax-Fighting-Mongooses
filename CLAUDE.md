@@ -4,9 +4,9 @@ This repo holds sizing and simulation tools for a Hackallax entry: a compressed-
 
 ## Working in this repo
 
-- Python package `hackallax` (numpy, scipy, matplotlib). CAD scripts in `hackallax/cad/` need CadQuery (`pip install -e ".[dev,cad]"`).
+- Python package `hackallax` (numpy, scipy, matplotlib). CAD scripts in `hackallax/cadgen/` need CadQuery (`pip install -e ".[dev,cad]"`).
 - Run the tests with `python -m pytest -q` before committing. Tests that check against the original design notes use `config.notes_config()`, not the baseline.
-- The design lives in `hackallax/data/baseline.toml`. Change it there, then rerun `python -m hackallax.simulate` and `python -m hackallax.cad.nozzle_drawing` so `cad/nozzle/` matches.
+- The design lives in `hackallax/data/baseline.toml`. Change it there, then rerun `python -m hackallax.simulate` and `python -m hackallax.cadgen.nozzle_drawing` so `cad/nozzle/` matches.
 - The final mechanical CAD is the team's SolidWorks assembly in `cad/final/` (mainAssmFINAL). Superseded CAD is in `cad/archive/` (see its README); scripts for those parts write there.
 - Units are SI inside the package. The CAD modules work in mm.
 - When the design changes, update the README "Current design" table and add to the design log, with the reasoning and numbers. Keep `docs/` consistent with the baseline.

@@ -3,7 +3,7 @@
 Needs CadQuery. Units mm. Geometry comes from `hackallax.bucket_mount.MountDesign`; the
 analysis is in `hackallax.bucket_mount` and `docs/bucket-mount.md`.
 
-    python -m hackallax.cad.bucket_mount
+    python -m hackallax.cadgen.bucket_mount
 
 writes to `cad/archive/bolt-on-bucket-m4/` (superseded by the 6-32 buckets in cad/final):
     bolt_on_bucket.step       one bucket with its tab and bolt holes, wheel frame
@@ -20,7 +20,7 @@ import numpy as np
 try:
     import cadquery as cq
 except ImportError as e:  # pragma: no cover
-    raise ImportError("hackallax.cad needs CadQuery: pip install cadquery") from e
+    raise ImportError("hackallax.cadgen needs CadQuery: pip install cadquery") from e
 
 from .. import bucket_mount as bmt
 from . import pelton_bucket as pb
@@ -156,7 +156,7 @@ def drawing(m: bmt.MountDesign | None = None, path: str | Path = "cad/archive/bo
         rows.append(f"{key:16s} {bm.mass(rho) * 1e3:5.2f} g   worst SF at 8,700 rpm {r.worst.sf:4.1f} "
                     f"({r.worst.name})   separates about {n_sep:,.0f} rpm")
     text = "\n".join([
-        f"Bucket: cup from cad.pelton_bucket (no root block) plus a {m.tab_t:.0f} mm flat tab, "
+        f"Bucket: cup from cadgen.pelton_bucket (no root block) plus a {m.tab_t:.0f} mm flat tab, "
         f"{y_hi - y_lo:.0f} wide, neck {m.neck_w} wide into the cup back, fillet r {m.fillet:g} (not modelled).",
         f"Plate: OD {2 * m.disc_r:.0f}, bore {2 * m.hub_r:.0f}, {m.n_buckets} x 2 holes "
         f"{CLEARANCE[m.bolt_d]} at r {bolts[0][0]:.1f} and {bolts[1][0]:.1f}, hub holes {HUB_BOLT_N} x "

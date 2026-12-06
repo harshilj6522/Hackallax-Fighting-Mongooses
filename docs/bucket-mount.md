@@ -1,6 +1,6 @@
 # Bolt-on buckets on an aluminum disc
 
-The one-piece printed wheel takes too long to print. This note checks individually printed buckets fastened to laser-cut 1/8 in (3.175 mm) aluminum plate. The numbers come from `hackallax/bucket_mount.py` (run `python -m hackallax.bucket_mount`). The CAD for the recommended joint is in `hackallax/cad/bucket_mount.py`, which writes `cad/bolt_on_bucket.step`, `cad/bucket_plate.dxf` and `cad/bolt_on_bucket.png`.
+The one-piece printed wheel takes too long to print. This note checks individually printed buckets fastened to laser-cut 1/8 in (3.175 mm) aluminum plate. The numbers come from `hackallax/bucket_mount.py` (run `python -m hackallax.bucket_mount`). The CAD for the recommended joint is in `hackallax/cadgen/bucket_mount.py`, which writes `cad/bolt_on_bucket.step`, `cad/bucket_plate.dxf` and `cad/bolt_on_bucket.png`.
 
 ## Answers
 

@@ -101,7 +101,7 @@ def test_build_step(tmp_path, design):
 
 def test_drawing_main(tmp_path):
     pytest.importorskip("cadquery")
-    from hackallax.cad import nozzle_drawing
+    from hackallax.cadgen import nozzle_drawing
 
     files = nozzle_drawing.main(tmp_path)
     assert files["step"].exists() and files["drawing"].exists()
