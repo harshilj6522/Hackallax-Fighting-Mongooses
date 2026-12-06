@@ -37,9 +37,9 @@ The design lives in `hackallax/data/baseline.toml`. Edit it (or a copy passed to
 | Wheel | Pelton, PA6-CF printed on the H2S (SLS PA12 as backup), 200 mm pitch diameter, 24 buckets 28 x 17.5 x 7 mm, 165 deg, 217.5 mm over the tips |
 | Housing | Aluminum containment band, PA6-CF shroud 1 to 2 mm off the bucket tips, open sides for the exhaust |
 | Bearings | Two 608s (seals pulled, oiled) on a stationary 8 mm rod; the pinion bolts to the wheel hub |
-| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, 20 deg, 4+3 plates (pinion+gear). 15/98 teeth (6.53:1, wheel rpm / generator rpm), +0.12/-0.12 profile shift, 113 mm centers, 200 mm gear OD keyed straight onto the dyno spline (team Fusion design, `cad/gearbox/`). See `docs/gears.md` |
+| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, 20 deg, 4+3 plates (pinion+gear). 19/98 teeth (5.16:1, wheel rpm / generator rpm), +0.25/-0.12 profile shift, 117.26 mm centers (set about 117.4 mm for backlash). The 19T pinion (43.0 mm tip, 34.0 mm root, 16 mm bore, 3 x M3 on a 24 mm circle) bolts to a second wheel flange outside the housing wall; the 200 mm 98T gear keys straight onto the dyno spline (`cad/gearbox/`). See `docs/gears.md` |
 | Generator | Baldor 2 hp dyno motor (CDP3590) into one 10 ohm resistor, chosen in `docs/electronics.md` |
-| Simulated run | 496 W average, 740 W best 1 s with 15/98 gears, wheel peak 8,250 rpm, generator 1,263 rpm, 8.6 A. Earlier: 487 W average, 733 W best 1 s with 16/97 gears and the one-piece wheel (mesh loss 3.3%, nominal windage with the shroud); 16/96 gave 485 / 731 W at 7,530 rpm wheel, 1,255 rpm generator, 86 V, 8.6 A. 556 / 849 W with low windage |
+| Simulated run | 447 W average, 683 W best 1 s with 19/98 gears, wheel peak 6,256 rpm, generator about 1,213 rpm, 83 V, 8.3 A (nominal windage). 490 / 758 W with low windage. Earlier: 496 / 740 W with 15/98 at 8,250 rpm; 487 / 733 W with 16/97 and the one-piece wheel |
 | Belt for comparison | The old 5:1 belt with a 20 ohm load gave 495 / 740 W; the same ratio on gears gives 492 / 735 W |
 
 ## Design log
@@ -123,6 +123,14 @@ The mount plate bolts to the dyno face (M5 holes slotted ±1 mm for backlash) an
 ### 15/98 gears and presentation figures
 
 The team's Fusion gearbox (`cad/gearbox/`) moved to 15/98, 6.53:1, at the same 113 mm centers, with the 98-tooth gear keyed directly onto the dyno spline and no printed hub. The baseline now uses it: 496 W average and 740 W best 1 s, about 9 W better than 16/97. A ratio sweep shows the 30 s average is flat from about 6.4 to 7.2:1 at nominal windage, so 6.53:1 sits on the plateau; the pinion bending margin on 4 plates is +116% and mesh loss about 3.5%. `python -m hackallax.figures` writes slide figures for the design story to `presentation/figures/`, with talking points in `presentation/README.md`. The frame drawings (`cad.frame`) still assume the printed hub and need updating for the keyed gear.
+
+### 19/98 gears for the outer flange
+
+The team mounts the pinion on a second wheel flange outside the housing wall, a copy of the `wheelFlange` part in the main CAD: a 32 mm disc 2.9 mm thick, a 15.8 mm boss and an 8 mm bore. The pinion slides over the boss and bolts to the disc. The 15T pinion's 25.5 mm root is smaller than that disc, so the 98T tips would hit it. The smallest module 2 pinion whose root clears it is 19T with a +0.25 shift (34.0 mm root, 43.0 mm tip). The team kept the 98T gear rather than grow it to 124T (251 mm, 143 mm centers, a new frame) and accepted the lower ratio.
+
+The 98T gear keeps its -0.12 shift, so the shifts sum to +0.13 and the centers grow to 117.26 mm at a 20.34 deg working angle. Contact ratio 1.62, tip-to-root clearance 0.5 mm both ways, 1.5 mm from the 98T tips to the flange disc, and no undercut (19 teeth need -0.11 or more). A solid intersection of `cad/gearbox/pinion_19T.step` against `gear_98T.step` at mesh gives zero overlap, and a Fusion interference check of the pinion, gear, outer flange and housing in the main CAD found none.
+
+`simulate` gives 447 W average and 683 W best 1 s, against 496 / 740 W for 15/98: about 10% less, because 5.16:1 is below the 6.4 to 7.2:1 plateau and the generator holds the wheel slower (6,256 rpm against 8,250). Current falls from 8.6 to 8.3 A and peak voltage from 86 to 83 V. The pinion bending margin rises from +117% to +132% and contact stress falls from 318 to 290 MPa (`gears.GearPair`, 822 W at 7,620 rpm). With the load open the wheel still reaches about 19,600 rpm at low windage, but it takes about 0.8 s to pass burst/1.5 against about 0.4 s, and the generator then turns about 3,800 rpm (2,500 rpm rated) with about 270 V open circuit. `gears.py` ignores profile shift, so it reports 117 mm centers and a 42 / 33 mm pinion; the STEP file has the shifted geometry. `cad.frame` (113 mm centers) and the slide figures (`hackallax.figures`, 15/98) are not updated.
 
 ### Bearings
 

@@ -16,14 +16,18 @@ Module 2, 20 deg pressure angle, full-depth teeth. The pinion root has to be at 
 
 | Pair | Ratio | Plates | Centers | Pinion OD / root | Gear OD | Pitch speed | Lewis stress | Pinion margin | Contact stress | Mesh loss | Bearing load |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 16/97, baseline | 6.06:1 | 4+3 | 113 mm | 36 / 27 mm | 198 mm | 14.6 m/s | 43 MPa | +123% | 309 MPa | 3.3% | 60 N |
+| 19/98, baseline | 5.16:1 | 4+3 | 117 mm (117.26 with the +0.25 / -0.12 shift) | 42 / 33 mm (43.0 / 34.0 shifted) | 200 mm | 17.3 m/s | 40 MPa | +143% | 283 MPa | 2.9% | 51 N |
+| 15/98, previous baseline | 6.53:1 | 4+3 | 113 mm | 34 / 25 mm | 200 mm | 13.7 m/s | 45 MPa | +116% | 319 MPa | 3.5% | 64 N |
+| 16/97, earlier baseline | 6.06:1 | 4+3 | 113 mm | 36 / 27 mm | 198 mm | 14.6 m/s | 43 MPa | +123% | 309 MPa | 3.3% | 60 N |
 | 16/96, previous baseline | 6:1 | 3+3 | 112 mm | 36 / 27 mm | 196 mm | 14.6 m/s | 58 MPa | +67% | 309 MPa | 3.3% | 60 N |
 | 17/103 | 6.06:1 | 4+3 | 120 mm | 38 / 29 mm | 210 mm | 15.5 m/s | 42 MPa | +130% | 298 MPa | 3.1% | 56 N |
 | 17/86, 5:1 fallback | 5.06:1 | 4+3 | 103 mm | 38 / 29 mm | 176 mm | 15.5 m/s | 42 MPa | +130% | 302 MPa | 3.2% | 56 N |
 | 18/30, faster motor only | 5:3 | 3+3 | 48 mm | 40 / 31 mm | 64 mm | 16.4 m/s | 54 MPa | +78% | 338 MPa | 3.8% | 53 N |
 | 30/50, faster motor only | 5:3 | 3+3 | 80 mm | 64 / 55 mm | 104 mm | 27.3 m/s | 44 MPa | +120% | 254 MPa | 2.4% | 32 N |
 
-Why 16/97 on 4+3:
+Why 19/98: the pinion bolts to a second wheel flange outside the housing wall, a copy of the main CAD's `wheelFlange` with a 32 mm disc. The pinion root has to clear that disc, and 19T with a +0.25 shift (34.0 mm root) is the smallest module 2 pinion that does. Keeping the 98T gear holds the frame size; the cost is the lower ratio, 447 W average against 496 W for 15/98. 19 and 98 share no factor, so wear spreads over every tooth pair. `gears.py` ignores profile shift, so the shifted diameters and the 117.26 mm centers come from `cad/gearbox/README.md`. The 19/98 and 15/98 rows use this page's 8,700 rpm load case; the README quotes 7,620 rpm.
+
+Why 16/97 on 4+3 (earlier):
 
 - 97 is prime, so every pinion tooth meets every gear tooth in turn and wear spreads evenly. 16/96 brings the same tooth pairs back together every revolution of the gear. The ratio is 1% above 6:1, which changes the run by about 2 W.
 - The pinion is the weaker gear (fewer teeth, smaller Lewis factor), so it gets the fourth plate. That takes its margin from +67% to +123%. The gear stays at 3 plates with +151%.

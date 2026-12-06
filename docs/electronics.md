@@ -19,15 +19,15 @@ The load is now a single resistor, 1 ohm or 10 ohm, so it can be swapped quickly
 |---|---|
 | Motor | Baldor 2 hp (CDP3590) |
 | Load | one 10 ohm resistor |
-| Drive ratio | 6.06:1 (16/97 gears), 5:1 (17/86) as fallback |
-| Score at 6:1 | 487 W average, 734 W best 1 s (558 W average at low windage) |
-| Score at 5:1 | 435 W average, 667 W best 1 s |
-| Peak current at 6:1 | 8.6 A of 10 A |
-| Motor and wheel speed at 6:1 | 1,257 and 7,545 rpm (1,355 and 8,130 rpm at low windage) |
-| Power in the resistor | up to about 735 W at 6:1, rating 1,000 W |
+| Drive ratio | 5.16:1 (19/98 gears, baseline since 2026-12-05). 15/98 (6.53:1) gave 496 / 740 W but its pinion does not clear the outer flange |
+| Score | 447 W average, 683 W best 1 s (490 / 758 W at low windage) |
+| Peak current | 8.3 A of 10 A (8.7 A at low windage); about 6.4 A average over 30 s |
+| Peak voltage at the load | 83 V (87 V at low windage) |
+| Motor and wheel speed | 1,213 and 6,256 rpm (1,278 and 6,591 rpm at low windage) |
+| Power in the resistor | up to about 683 W (758 W at low windage), rating 1,000 W |
 | Wire | 14 AWG or heavier |
 
-Inputs are the baseline on 2026-12-05 (120 psig regulator, 5 mm throat, shroud, PA6-CF wheel) with the belt loss model, since the gear loss is not in `simulate` yet. The gear mesh loss (3.4 to 3.8 % in `docs/gears.md`) will take a few percent off these numbers.
+Inputs are the baseline on 2026-12-05 (120 psig regulator, 5 mm throat, shroud, PA6-CF wheel, 19/98 gears with the mesh loss in `simulate`). The sweep and braking tables below are older and use 6:1.
 
 1 ohm is not usable. At 4:1 it passes the limits but brakes the wheel to about 730 rpm and gives 48 W. At 5:1 and above it draws more than 10 A.
 
@@ -83,17 +83,18 @@ Baldor 2 hp at 6:1, from 8,000 rpm at the wheel, J = 1.6 g m² (from `structures
 | 10 ohm | 1.42 s | 3.3 s | 9.1 A |
 | 20 ohm | 2.77 s | 6.4 s | 4.7 A |
 
-The 10 ohm run load is already a good brake: the wheel drops to 10 % speed in about 3 s and the current starts at the running value. About 600 J goes into the resistor, which is less than one second at its rating. Switching to 1 ohm or shorting the terminals stops the wheel faster but sends 60 A or more through the motor brushes. That can arc the commutator and is the dyno owner's motor, so don't do it.
+The 10 ohm run load is already a good brake: the wheel drops to 10 % speed in about 3 s and the current starts at the running value. About 600 J goes into the resistor (the table above is for 6:1; with 19/98 from 6,590 rpm it is about 2.5 s, 8.7 A and 410 J), which is less than one second at its rating. Switching to 1 ohm or shorting the terminals stops the wheel faster but sends 60 A or more through the motor brushes. That can arc the commutator and is the dyno owner's motor, so don't do it.
 
 The order at the end of a run is: close the air valve, keep the load connected, wait for the wheel to stop, then disconnect anything. Opening the load with air on is the dangerous case below.
 
 ## Load loss
 
-With the load opened at 5 s and low windage, the wheel passes the burst margin (about 11,000 rpm) about 0.4 s later and heads for about 19,500 rpm. The open-circuit voltage reaches about 350 V. No air valve acts that fast, so the protection is keeping the load connected:
+With the load opened early in the run (2 to 8 s) and low windage, the wheel passes the burst margin (about 11,000 rpm) about 0.8 s later with 19/98 (0.35 to 0.5 s with 15/98) and heads for about 19,600 rpm. The generator then turns about 3,800 rpm against 2,500 rpm rated, and the open-circuit voltage reaches about 270 V (215 V with 15/98). An earlier version of this page said 350 V, which was wrong. If the load opens late (15 s), falling tank pressure holds the wheel to about 16,000 rpm. No air valve acts that fast, so the protection is keeping the load connected:
 
 - A single resistor has two connections. Use bolted ring lugs and strain relief, and double the leads if the terminals allow it.
 - Measure the resistor with a meter before each run and move each lead while watching the reading.
-- Rate connectors, probes and insulation for at least 700 V DC.
+- Rate connectors, probes and insulation for at least 500 V DC.
+- Ask the organizers for the Baldor's maximum mechanical speed; a runaway takes it about 50% over rated.
 - The containment band is required. A gear failure gives the same runaway.
 
 ## Estimates and open items
@@ -102,4 +103,4 @@ With the load opened at 5 s and low windage, the wheel passes the burst margin (
 - The generator model has no armature inductance or brush drop.
 - The 1.5 margin on the burst estimate is a choice, not a standard.
 - The sweep uses the belt loss in `simulate`. Rerun it once the gear mesh loss is wired in (`INTEGRATION.md`).
-- The 16/97 pair (6.06:1) is checked in `gears.py`: +123% pinion margin on 4+3 plates, 198 mm gear, 113 mm centers.
+- The 19/98 pair (5.16:1) is checked in `gears.py`: +132% pinion margin on 4+3 plates at 822 W and 7,620 rpm, 200 mm gear, 117.26 mm centers with the profile shift (`cad/gearbox/README.md`).
