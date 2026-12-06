@@ -114,7 +114,7 @@ Later revision: the pair became 16/97 on 4+3 plates. 97 is prime, so wear spread
 
 ### Generator gear hub
 
-The dyno motor ends in the organizers' male spline, so the 97-tooth gear bolts to a printed hub that carries their female socket unchanged (`cad.spline_hub`, `cad/spline_hub.step`). Torque runs spline, socket, six M4 bolts, gear plates. The generator torque is only about 6.4 N m at the best 1 s because of the 6:1 ratio, so the spline flanks see about 4 MPa even if only two teeth bear. The hub can also ride on two 608s on a stationary 8 mm rod to keep the backlash steady; the rod never carries torque, so there is no set screw or flat to slip. SLS PA12 is the preferred material. Details in `docs/spline-hub.md`.
+The dyno motor ends in the organizers' male spline, so the 97-tooth gear bolts to a printed hub that carries their female socket unchanged (`cad.spline_hub`, `cad/spline_hub.step`). Torque runs spline, socket, six M4 bolts, gear plates. The generator torque is only about 6.4 N m at the best 1 s because of the 6:1 ratio, so the spline flanks see about 4 MPa even if only two teeth bear. The hub can also ride on two 608s on a stationary 8 mm rod to keep the backlash steady; the rod never carries torque, so there is no set screw or flat to slip. SLS PA12 is the preferred material. The gear-bay outer plate bolts straight onto the dyno face from the organizers' mount file (150 mm, four M5 on a 130 mm circle, slotted ±1 mm for backlash) and carries the wheel-rod hole 113 mm away, so the center distance comes from the laser (`cad.mount_plate`). The spline then engages about 27.8 mm of the socket. That face is only specified for the small motors; whether the Baldor uses it is still to be asked. Details in `docs/spline-hub.md`.
 
 ### Bearings
 
