@@ -12,7 +12,7 @@ That rebuilds everything in `presentation/figures/` in about three minutes (the 
 
 ### 1. The constraint: a tank, not a compressor
 
-`figures/01_run_timeline.png`. The 120 psig regulator holds the nozzle at about 78 psig for the first 13 s. After that the 15 gal tank blows down and power falls with it. With the final 19/98 gears and one 10 ohm resistor the run scores 447 W average and 683 W best 1 s (496 / 742 W with an 18 ohm load, figure 04b). The score is the 30 s average and the best 1 s, so the design has to spin up fast and make the most of the regulated window.
+`figures/01_run_timeline.png`. The 120 psig regulator holds the nozzle at about 78 psig for the first 13 s. After that the 15 gal tank blows down and power falls with it. With the final 19/98 gears and one 10 ohm resistor the run scores 447 W average and 683 W best 1 s (an 18 ohm load would give 496 / 742 W, figure 04b, but the organizer bank is 1 ohm or 10 ohm only, so 10 ohm is final). The score is the 30 s average and the best 1 s, so the design has to spin up fast and make the most of the regulated window.
 
 ### 2. Where the power goes
 
@@ -32,7 +32,7 @@ Supporting CAD: `../cad/pelton_bucket_drawing.png` (28 mm wide bucket sized for 
 
 `figures/04_gear_ratio.png`. The Baldor 2 hp dyno motor on one 10 ohm resistor acts as a drag on the wheel that depends on the ratio. On 10 ohm the curve is flat from about 6.4 to 7.2:1. The final pair, 19/98 (5.16:1), was set by fit: the pinion sits on an outer wheel flange and a 15-tooth pinion's root would not clear it. On 10 ohm that ratio gives about 447 W, roughly 50 W below the plateau. The band between the two lines is the windage uncertainty.
 
-`figures/04b_load_resistance.png`. At 5.16:1 the generator needs a larger load to present the same drag (by about (6.53/5.16)², 1.6 times). 15 to 20 ohm brings the run back to 491 to 496 W average, with current down to 6 to 7 A.
+`figures/04b_load_resistance.png`. At 5.16:1 the generator needs a larger load to present the same drag (by about (6.53/5.16)², 1.6 times). 15 to 20 ohm would bring the run back to 491 to 496 W average, with current down to 6 to 7 A. The organizer bank is 1 ohm or 10 ohm only, so the team runs 10 ohm (final).
 
 ### 6. Gear pair
 
