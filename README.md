@@ -219,6 +219,9 @@ Writes to `cad/`:
 - `docs/gears.md`: gear pairs, stresses, mesh loss and matching to the generator
 - `docs/electronics.md`: dyno motor and load resistor choice, R sweep, braking
 - `docs/bucket-mount.md`: bolt-on buckets on an aluminum disc, layout and material choice
+- `docs/schematic.pdf`: two-page schematic, tank to scored resistor and the 10 ohm load circuit (`python -m hackallax.schematic`)
+- `docs/exploded_view_19-98.png` / `.pdf`: exploded view of the team CAD (mainAssmFINAL) with the critical dimensions and the run point
+- `presentation/media/design_walkthrough_19-98.mp4`: 23 s render of mainAssmFINAL (orbit, 19/98 mesh close-up, run numbers); the motion is slowed down
 
 Material, bearing and motor values are marked `verified = false` where they could not be checked against a datasheet or a measurement. Check them before relying on them.
 
