@@ -62,7 +62,7 @@ It is one slot, and with SLS the build height sets most of the time and powder u
 
 1. Wheel A, for competition.
 2. Wheel B, a spare from the same build. Use it for the first spin test, so wheel A is only spun after B has shown the design holds.
-3. Two or three bucket pairs on a rim-ring segment (`cad/pelton_bucket_pair.step`). Use one for sanding and sealing trials before touching the wheel. Use one for a static pull test of the bucket root: the centrifugal pull at 8,261 rpm is about 150 N per bucket, so hang three times that, about 450 N, from one bucket.
+3. Two or three bucket pairs on a rim-ring segment (`cad/archive/one-piece-bucket/pelton_bucket_pair.step`). Use one for sanding and sealing trials before touching the wheel. Use one for a static pull test of the bucket root: the centrifugal pull at 8,261 rpm is about 150 N per bucket, so hang three times that, about 450 N, from one bucket.
 4. Two nozzle body blanks with the throat printed at 4.5 mm (to be reamed to 5.0) and the port printed at the 7/16 in tap-drill size (11.1 mm).
 5. Test coupons: three tensile bars printed flat and three printed upright (ISO 527 1A or ASTM D638 type IV), if anyone can pull them. Otherwise a few 4 x 10 x 80 mm bars to snap by hand to compare flat and upright.
 6. Hub spacers and sleeves.

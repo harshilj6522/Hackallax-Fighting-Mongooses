@@ -38,7 +38,7 @@ k = 0.5                   # bucket relative-velocity retention, guess for air
 exit_angle_deg = 15.0     # 165 deg bucket
 turgo_jet_angle_deg = 20.0
 belt_ratio = 5.0          # only used when drive.type = "belt"; with gears the ratio is z_gear / z_pinion
-# Recommended bucket: see cad/pelton_bucket_drawing.png. Fewer, narrower buckets cut windage;
+# Recommended bucket: see cad/archive/one-piece-bucket/pelton_bucket_drawing.png. Fewer, narrower buckets cut windage;
 # 24 still intercepts the whole jet up to U/c = 0.5.
 bucket_count = 24          # Pelton; omit to use the Tygun rule
 bucket_width_mm = 28.0     # 4.0 jet d; omit for 4.5 d
@@ -53,7 +53,7 @@ type = "gears"            # "gears" (laser-cut spur pair below) or "belt" (old t
 # pinion (+0.25 profile shift, 34.0 mm root) bolts to a second wheel flange outside the housing
 # wall; its root has to clear that flange's 32 mm disc, which 15T could not. The 98T gear
 # (-0.12 shift) is unchanged and keys straight onto the dyno spline. gears.py ignores the shift
-# (it gives 117 mm). 15/98 at 113 mm was the previous baseline. See cad/gearbox and docs/gears.md.
+# (it gives 117 mm). 15/98 at 113 mm was the previous baseline. See cad/final/gears and docs/gears.md.
 # Load is final at one 10 ohm resistor: the organizer bank is 1 ohm or 10 ohm only. A sweep shows a
 # 15 to 20 ohm load would match 5.16:1 better (about 496 W), but that value is not available.
 z_pinion = 19

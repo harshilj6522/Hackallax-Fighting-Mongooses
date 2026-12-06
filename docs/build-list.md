@@ -30,7 +30,7 @@ On hand:
 
 Print the Pelton in SLS PA12 in the 9 pm slot. Put two wheels in the batch if they fit, since the slot is a scheduled one-shot. Add a balancing test disc and a spare set of buckets if the wheel design allows separate buckets.
 
-Recommended bucket (STEP files and drawing in `cad/`, built by `hackallax/cad/pelton_bucket.py`):
+Recommended bucket (STEP files and drawing in `cad/archive/one-piece-bucket/`, superseded by the bolt-on buckets in `cad/final/`; built by `hackallax/cad/pelton_bucket.py`):
 
 - 5.0 mm nozzle throat with the 120 psig regulator (4.0 mm without it), 7 mm design jet.
 - 24 buckets on a 200 mm pitch diameter, pitch 26.2 mm, tip diameter 217.5 mm.
@@ -113,7 +113,7 @@ So:
 - Screw the nozzle body directly onto the inlet fitting with no plastic line in between. If a line is needed to reach the wheel, use the largest bore available and keep it short.
 - With the regulator, a 5.0 mm throat is best (about 394 W average, 593 W best 1 s at 4:1 and nominal windage).
 - Check the pressure rating printed on the plastic line and on any push-to-connect fittings before using them. Many polyurethane 1/4 in lines and push-to-connect fittings are rated below the 225 psig tank pressure. Nylon tubing is usually rated higher, but read the label.
-- Design the nozzle body for full tank pressure in case the regulator fails open. Make it from brass or aluminum with a female 1/4 NPT port (see `docs/nozzle.md` and `cad/nozzle.step`). Drill the 5.0 mm throat on a drill press so it's straight and centred, then lightly chamfer the inlet side. Use thread sealant on the NPT.
+- Design the nozzle body for full tank pressure in case the regulator fails open. Make it from brass or aluminum with a female 1/4 NPT port (see `docs/nozzle.md` and `cad/nozzle/nozzle.step`). Drill the 5.0 mm throat on a drill press so it's straight and centred, then lightly chamfer the inlet side. Use thread sealant on the NPT.
 - The nozzle bracket is 1/8 in aluminum with slotted holes for about 2 mm of axial adjustment, so the jet can be set on the splitter ridge.
 - Keep the nozzle tip 10 to 15 mm from the buckets.
 

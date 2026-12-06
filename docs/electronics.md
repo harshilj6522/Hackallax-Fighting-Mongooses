@@ -103,4 +103,4 @@ With the load opened early in the run (2 to 8 s) and low windage, the wheel pass
 - The generator model has no armature inductance or brush drop.
 - The 1.5 margin on the burst estimate is a choice, not a standard.
 - The sweep uses the belt loss in `simulate`. Rerun it once the gear mesh loss is wired in (`INTEGRATION.md`).
-- The 19/98 pair (5.16:1) is checked in `gears.py`: +132% pinion margin on 4+3 plates at 822 W and 7,620 rpm, 200 mm gear, 117.26 mm centers with the profile shift (`cad/gearbox/README.md`).
+- The 19/98 pair (5.16:1) is checked in `gears.py`: +132% pinion margin on 4+3 plates at 822 W and 7,620 rpm, 200 mm gear, 117.26 mm centers with the profile shift (`cad/final/gears/README.md`).

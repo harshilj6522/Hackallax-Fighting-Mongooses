@@ -12,7 +12,7 @@ All checks use 822 W of shaft power at 8,700 rpm on the wheel. That is the 740 W
 
 ## Pairs
 
-The final pair is 19/98 (5.16:1) at 117.26 mm working centers, from the team's Fusion design in `cad/gearbox/`. The table below is the earlier comparison; README's design log has the 19/98 numbers and the load it needs.
+The final pair is 19/98 (5.16:1) at 117.26 mm working centers, from the team's Fusion design in `cad/final/gears/`. The table below is the earlier comparison; README's design log has the 19/98 numbers and the load it needs.
 
 Module 2, 20 deg pressure angle, full-depth teeth. The pinion root has to be at least about 24.4 mm to clear the hub bolts. Checked at 822 W and 8,700 rpm.
 
@@ -27,7 +27,7 @@ Module 2, 20 deg pressure angle, full-depth teeth. The pinion root has to be at 
 | 18/30, faster motor only | 5:3 | 3+3 | 48 mm | 40 / 31 mm | 64 mm | 16.4 m/s | 54 MPa | +78% | 338 MPa | 3.8% | 53 N |
 | 30/50, faster motor only | 5:3 | 3+3 | 80 mm | 64 / 55 mm | 104 mm | 27.3 m/s | 44 MPa | +120% | 254 MPa | 2.4% | 32 N |
 
-Why 19/98: the pinion bolts to a second wheel flange outside the housing wall, a copy of the main CAD's `wheelFlange` with a 32 mm disc. The pinion root has to clear that disc, and 19T with a +0.25 shift (34.0 mm root) is the smallest module 2 pinion that does. Keeping the 98T gear holds the frame size; the cost is the lower ratio, 447 W average against 496 W for 15/98. 19 and 98 share no factor, so wear spreads over every tooth pair. `gears.py` ignores profile shift, so the shifted diameters and the 117.26 mm centers come from `cad/gearbox/README.md`. The 19/98 and 15/98 rows use this page's 8,700 rpm load case; the README quotes 7,620 rpm.
+Why 19/98: the pinion bolts to a second wheel flange outside the housing wall, a copy of the main CAD's `wheelFlange` with a 32 mm disc. The pinion root has to clear that disc, and 19T with a +0.25 shift (34.0 mm root) is the smallest module 2 pinion that does. Keeping the 98T gear holds the frame size; the cost is the lower ratio, 447 W average against 496 W for 15/98. 19 and 98 share no factor, so wear spreads over every tooth pair. `gears.py` ignores profile shift, so the shifted diameters and the 117.26 mm centers come from `cad/final/gears/README.md`. The 19/98 and 15/98 rows use this page's 8,700 rpm load case; the README quotes 7,620 rpm.
 
 Why 16/97 on 4+3 (earlier):
 
@@ -82,7 +82,7 @@ The challenge requires one of the four dyno motors, so the treadmill, scooter an
 
 ## Layout
 
-The stack below is superseded by `docs/frame.md`. On the dyno the gear hub sits inside the bucket tip circle, so the wheel moves out to a mid-plane about 64 mm from the pinion, and the pinion is carried on a tube.
+The stack below is superseded by `docs/archive/frame.md`. On the dyno the gear hub sits inside the bucket tip circle, so the wheel moves out to a mid-plane about 64 mm from the pinion, and the pinion is carried on a tube.
 
 The gears sit in a gear bay outside one side wall of the housing. Inside, they would sit in the bucket exhaust and add windage.
 

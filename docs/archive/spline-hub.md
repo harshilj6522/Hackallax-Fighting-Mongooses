@@ -1,5 +1,7 @@
 # Generator gear hub and motor mount
 
+> Archived 2026-12-06. The printed spline hub is superseded: the final CAD (`cad/final/`) keys the 98T gear on the dyno spline with two gear connectors. The hub files are in `cad/archive/spline-hub/`.
+
 The dyno motor ends in the organizers' male spline (`cad/dyno/Spline_Geometry.step`). The 97-tooth gear has to turn it. `hackallax/cad/spline_hub.py` builds a printed hub that carries the organizers' female socket unchanged (it subtracts their socket's inner space, so their 0.25 mm per-face clearance carries over), a flange that the gear plates bolt to, and two 608 pockets. Run `python -m hackallax.cad.spline_hub` to rebuild `cad/spline_hub.step` and `cad/spline_hub.png`.
 
 ## Torque path

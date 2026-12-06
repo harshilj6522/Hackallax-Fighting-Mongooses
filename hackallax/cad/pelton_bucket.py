@@ -435,7 +435,7 @@ def drawing(p: BucketParams | None = None, path: str | Path = "pelton_bucket_dra
     return path
 
 
-def main(out_dir: str | Path = "cad") -> dict:
+def main(out_dir: str | Path = "cad/archive/one-piece-bucket") -> dict:
     p = BucketParams()
     out = Path(out_dir)
     bucket = build_bucket(p)

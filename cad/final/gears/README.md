@@ -1,13 +1,13 @@
 # Gear pair
 
-STEP files for the gear pair, one per gear. `gear_98T.step` and `pinion_15T.step` were exported from the Fusion document "Gear Box Assy" (2026-12-05); `pinion_19T.step` was built with CadQuery. The baseline is 19/98 (see the last section); `pinion_15T.step` is kept for reference.
+STEP files for the gear pair, one per gear. `gear_98T.step` and `pinion_15T.step` were exported from the Fusion document "Gear Box Assy" (2026-12-05); `pinion_19T.step` was built with CadQuery. The baseline is 19/98 (see the last section); `pinion_15T.step` is now in `cad/archive/gears/`. The same 19T and 98T parts are in the team assembly (`../solidworks/`).
 
 Both files are in the coordinates of `cad/dyno/Motor_Mount_Geometry.step`: the dyno spline axis is Z, the mount face is at Z = 12.54 mm, and the wheel axis is at (-113, 0) as in `cad/mount_plate.py`. Insert them at the origin to get the assembly back.
 
 | File | Part | Notes |
 | --- | --- | --- |
 | `gear_98T.step` | 98-tooth gear on the dyno spline | Module 2, 20 deg, profile shift -0.12. Three 1/8 in plates, Z = 17.74 to 27.27 mm. Six 36 mm lightening holes on a 124 mm circle. About 0.59 kg in aluminum. |
-| `pinion_15T.step` | 15-tooth pinion on the wheel hub | Module 2, 20 deg, profile shift +0.12. Four plates, Z = 16.15 to 28.85 mm, centred at (-113, 0). Bore 10 mm and 3 x M3 on an 18 mm circle are placeholders until the wheel hub pattern is set. |
+| `pinion_15T.step` (archived, `cad/archive/gears/`) | 15-tooth pinion on the wheel hub | Module 2, 20 deg, profile shift +0.12. Four plates, Z = 16.15 to 28.85 mm, centred at (-113, 0). Bore 10 mm and 3 x M3 on an 18 mm circle are placeholders until the wheel hub pattern is set. |
 
 The 15/98 pair was 6.53:1, at the same 113 mm centers as 16/97. With the Baldor 2 hp and one 10 ohm resistor the run gives about 495 W average and 740 W best 1 s, against 486 W and 733 W for 16/97 (simulate with the gear loss, nominal windage).
 

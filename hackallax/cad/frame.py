@@ -223,7 +223,7 @@ def plates_drawing(f: Frame, path: Path):
 if __name__ == "__main__":
     import cadquery as cq
     f = Frame()
-    out = ROOT / "cad"
+    out = ROOT / "cad" / "archive" / "frame"  # superseded by the housing and gearbox plate in cad/final
     for name, fn in (("mount_plate", mount_plate), ("housing_gear_wall", gear_wall), ("housing_far_wall", far_wall)):
         s = fn(f)
         cq.exporters.export(s, str(out / f"{name}.step"))

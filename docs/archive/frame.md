@@ -1,8 +1,10 @@
 # Frame and brackets on the dyno
 
+> Archived 2026-12-06. This frame (repo-generated plates and standoffs) is superseded by the housing and gearbox plate in the team CAD, `cad/final/` (mainAssmFINAL). Its plates are in `cad/archive/frame/`.
+
 All four dyno motors share the same face: 150 mm across, four M5 threaded inserts on a 130 mm bolt circle at 90 deg spacing, and the 6-tooth spline in the centre sticking out 33 mm (`cad/dyno/Motor_Mount_Geometry.step`). The engine bolts to that face, so one mount plate fits whichever motor is used. The pinion is on the wheel axis and the 97-tooth gear is on the motor axis, 113 mm apart.
 
-`python -m hackallax.cad.frame` writes the plates (`cad/mount_plate`, `cad/housing_gear_wall`, `cad/housing_far_wall`, each as STEP and DXF), the stack-up drawing `cad/engine_stack.png` and the plate outlines `cad/frame_plates.png`, and prints the clearance checks.
+`python -m hackallax.cad.frame` writes the plates (`cad/archive/frame/mount_plate`, `cad/archive/frame/housing_gear_wall`, `cad/archive/frame/housing_far_wall`, each as STEP and DXF), the stack-up drawing `cad/engine_stack.png` and the plate outlines `cad/frame_plates.png`, and prints the clearance checks.
 
 ## The hub sits inside the wheel's circle
 

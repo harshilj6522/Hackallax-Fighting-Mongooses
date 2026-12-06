@@ -7,7 +7,7 @@ locates the hub radially and never carries torque, so no set screw or flat on th
 Coordinates follow cad/dyno/Spline_Geometry.step: axis along +x, the socket opens at x = 3
 toward the motor. All sizes in mm.
 
-    python -m hackallax.cad.spline_hub      # writes cad/spline_hub.step and cad/spline_hub.png
+    python -m hackallax.cad.spline_hub      # writes cad/archive/spline-hub/ (superseded: final CAD keys the gear on gear connectors)
 """
 from __future__ import annotations
 
@@ -130,8 +130,8 @@ if __name__ == "__main__":
     import cadquery as cq
     p = HubParams()
     hub = build_hub(p)
-    cq.exporters.export(hub, str(ROOT / "cad" / "spline_hub.step"))
-    drawing(hub, ROOT / "cad" / "spline_hub.png", p)
+    cq.exporters.export(hub, str(ROOT / "cad" / "archive" / "spline-hub" / "spline_hub.step"))
+    drawing(hub, ROOT / "cad" / "archive" / "spline-hub" / "spline_hub.png", p)
     print(f"hub length {p.x_end - p.x_open:.1f} mm, volume {hub.val().Volume()/1000:.1f} cm3")
     for k, v in torque_check(p=p).items():
         print(f"  {k:36s} {v:.1f}")

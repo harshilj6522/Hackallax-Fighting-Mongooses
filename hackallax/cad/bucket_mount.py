@@ -5,7 +5,7 @@ analysis is in `hackallax.bucket_mount` and `docs/bucket-mount.md`.
 
     python -m hackallax.cad.bucket_mount
 
-writes to `cad/`:
+writes to `cad/archive/bolt-on-bucket-m4/` (superseded by the 6-32 buckets in cad/final):
     bolt_on_bucket.step       one bucket with its tab and bolt holes, wheel frame
     bucket_plate.dxf          one of the two identical aluminum plates (cut two)
     bolt_on_bucket.png        plate layout, bucket side and front views, notes
@@ -60,7 +60,7 @@ def plate_profile(m: bmt.MountDesign | None = None, lighten: bool = False) -> "c
     return prof
 
 
-def export_dxf(m: bmt.MountDesign | None = None, path: str | Path = "cad/bucket_plate.dxf") -> Path:
+def export_dxf(m: bmt.MountDesign | None = None, path: str | Path = "cad/archive/bolt-on-bucket-m4/bucket_plate.dxf") -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     plate = plate_profile(m)
@@ -68,14 +68,14 @@ def export_dxf(m: bmt.MountDesign | None = None, path: str | Path = "cad/bucket_
     return path
 
 
-def export_step(m: bmt.MountDesign | None = None, path: str | Path = "cad/bolt_on_bucket.step") -> Path:
+def export_step(m: bmt.MountDesign | None = None, path: str | Path = "cad/archive/bolt-on-bucket-m4/bolt_on_bucket.step") -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     cq.exporters.export(bmt.build_mounted_bucket(bmt.resolved(m or bmt.MountDesign())), str(path))
     return path
 
 
-def drawing(m: bmt.MountDesign | None = None, path: str | Path = "cad/bolt_on_bucket.png") -> Path:
+def drawing(m: bmt.MountDesign | None = None, path: str | Path = "cad/archive/bolt-on-bucket-m4/bolt_on_bucket.png") -> Path:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -180,7 +180,7 @@ def drawing(m: bmt.MountDesign | None = None, path: str | Path = "cad/bolt_on_bu
     return path
 
 
-def main(out_dir: str | Path = "cad") -> dict:
+def main(out_dir: str | Path = "cad/archive/bolt-on-bucket-m4") -> dict:
     out = Path(out_dir)
     m = bmt.MountDesign()
     files = {"step": export_step(m, out / "bolt_on_bucket.step"),

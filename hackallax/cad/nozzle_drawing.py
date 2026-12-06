@@ -1,7 +1,7 @@
 """Nozzle layout drawing and nozzle STEP.
 
-Produces `cad/nozzle.step` (revolved nozzle body from `nozzle_layout.build_step`) and
-`cad/nozzle_layout.png`: the nozzle on the wheel seen along the shaft, the nozzle section
+Produces `cad/nozzle/nozzle.step` (revolved nozzle body from `nozzle_layout.build_step`) and
+`cad/nozzle/nozzle_layout.png`: the nozzle on the wheel seen along the shaft, the nozzle section
 with its dimensions, a rough meridional section of the wheel through the jet, and a title
 block.
 
@@ -463,7 +463,7 @@ def _meridional_view(fig, rect_top, rect_bot, lay: nl.NozzleLayout, bp: BucketPa
 
 # ---- drawing and main -------------------------------------------------------------
 
-def drawing(lay: nl.NozzleLayout, dd, bp: BucketParams | None = None, path: str | Path = "cad/nozzle_layout.png",
+def drawing(lay: nl.NozzleLayout, dd, bp: BucketParams | None = None, path: str | Path = "cad/nozzle/nozzle_layout.png",
             cfg: DesignConfig | None = None) -> Path:
     """Main view, nozzle section, wheel section and title block on one sheet (PNG, 150 dpi)."""
     import matplotlib
@@ -515,7 +515,7 @@ def drawing(lay: nl.NozzleLayout, dd, bp: BucketParams | None = None, path: str 
     return path
 
 
-def main(out_dir: str | Path = "cad", cfg: DesignConfig | None = None) -> dict:
+def main(out_dir: str | Path = "cad/nozzle", cfg: DesignConfig | None = None) -> dict:
     """Write nozzle.step and nozzle_layout.png for the baseline design into `out_dir`."""
     cfg = cfg or load_config()
     lay, dd = nl.design_nozzle(cfg)

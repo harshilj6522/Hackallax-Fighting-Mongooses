@@ -7,7 +7,7 @@ Numbers come from `python -m hackallax.nozzle_layout` with the baseline config, 
 - A 5.0 mm throat.
 - The recommended bucket on a 200 mm pitch diameter: 24 buckets, 108.75 mm tip radius.
 
-The drawing is `cad/nozzle_layout.png` and the part is `cad/nozzle.step`. Regenerate both with `python -m hackallax.cad.nozzle_drawing`.
+The drawing is `cad/nozzle/nozzle_layout.png` and the part is `cad/nozzle/nozzle.step`. Regenerate both with `python -m hackallax.cad.nozzle_drawing`.
 
 ## Supply seen by the nozzle
 

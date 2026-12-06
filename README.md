@@ -26,7 +26,7 @@ python -m hackallax.sweep
 
 Every module also has a demo, for example `python -m hackallax.losses`, `python -m hackallax.gears` or `python -m hackallax.generator`.
 
-The design lives in `hackallax/data/baseline.toml`. Edit it (or a copy passed to `load_config(path)`) and rerun.
+The design lives in `hackallax/data/baseline.toml`. Edit it (or a copy passed to `load_config(path)`) and rerun. The final CAD is `cad/final/` (mainAssmFINAL).
 
 ## Current design
 
@@ -37,7 +37,7 @@ The design lives in `hackallax/data/baseline.toml`. Edit it (or a copy passed to
 | Wheel | Pelton, PA6-CF printed on the H2S (SLS PA12 as backup), 200 mm pitch diameter, 24 buckets 28 x 17.5 x 7 mm, 165 deg, 217.5 mm over the tips |
 | Housing | Aluminum containment band, PA6-CF shroud 1 to 2 mm off the bucket tips, open sides for the exhaust |
 | Bearings | Two 608s (seals pulled, oiled) on a stationary 8 mm rod; the pinion bolts to the wheel hub |
-| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, 20 deg, 4+3 plates (pinion+gear). 19/98 teeth (5.16:1, wheel rpm / generator rpm), +0.25/-0.12 profile shift, 117.26 mm centers (set about 117.4 mm for backlash). The 19T pinion (43.0 mm tip, 34.0 mm root, 16 mm bore, 3 x M3 on a 24 mm circle) bolts to a second wheel flange outside the housing wall; the 200 mm 98T gear keys straight onto the dyno spline (`cad/gearbox/`). See `docs/gears.md` |
+| Drive | Laser-cut 1/8 in aluminum spur gears, module 2, 20 deg, 4+3 plates (pinion+gear). 19/98 teeth (5.16:1, wheel rpm / generator rpm), +0.25/-0.12 profile shift, 117.26 mm centers (set about 117.4 mm for backlash). The 19T pinion (43.0 mm tip, 34.0 mm root, 16 mm bore, 3 x M3 on a 24 mm circle) bolts to a second wheel flange outside the housing wall; the 200 mm 98T gear keys straight onto the dyno spline (`cad/final/gears/`). See `docs/gears.md` |
 | Generator | Baldor 2 hp dyno motor (CDP3590) into one 10 ohm resistor, chosen in `docs/electronics.md` |
 | Simulated run | 447 W average, 683 W best 1 s with 19/98 gears, wheel peak 6,256 rpm, generator about 1,213 rpm, 83 V, 8.3 A (nominal windage). 490 / 758 W with low windage. Earlier: 496 / 740 W with 15/98 at 8,250 rpm; 487 / 733 W with 16/97 and the one-piece wheel |
 | Belt for comparison | The old 5:1 belt with a 20 ohm load gave 495 / 740 W; the same ratio on gears gives 492 / 735 W |
@@ -70,7 +70,7 @@ Bucket size follows the jet. The 4.0 mm throat of the unregulated design gave a 
 
 ### Nozzle and standoff
 
-The nozzle exit is sized for the run-mean inlet pressure (about 60 psig), which gives 5.83 mm. It runs under-expanded at the start and over-expanded at the end without separating. The bucket tips cross the jet line 42.7 mm before the tangent point, and the tip circle curves away below the jet line upstream of that, so the nozzle tip has to be slim: 7.8 mm OD tapering at 15 deg to a 22 mm body around the 1/4 NPT port. With 1.5 mm clearance the minimum standoff is 10.9 mm. 12 mm is used, with 2.1 mm of clearance at the exit lip. Standoff barely matters for power (about 0.5 W per mm) because most of the free jet length is fixed by the wheel geometry. Axial alignment on the splitter matters more. The quick-connect plug threads straight into the nozzle with no plastic line. Details are in `docs/nozzle.md`; the layout drawing is `cad/nozzle_layout.png`.
+The nozzle exit is sized for the run-mean inlet pressure (about 60 psig), which gives 5.83 mm. It runs under-expanded at the start and over-expanded at the end without separating. The bucket tips cross the jet line 42.7 mm before the tangent point, and the tip circle curves away below the jet line upstream of that, so the nozzle tip has to be slim: 7.8 mm OD tapering at 15 deg to a 22 mm body around the 1/4 NPT port. With 1.5 mm clearance the minimum standoff is 10.9 mm. 12 mm is used, with 2.1 mm of clearance at the exit lip. Standoff barely matters for power (about 0.5 W per mm) because most of the free jet length is fixed by the wheel geometry. Axial alignment on the splitter matters more. The quick-connect plug threads straight into the nozzle with no plastic line. Details are in `docs/nozzle.md`; the layout drawing is `cad/nozzle/nozzle_layout.png`.
 
 ### Wheel speed with the regulated supply
 
@@ -114,21 +114,23 @@ Later revision: the pair became 16/97 on 4+3 plates. 97 is prime, so wear spread
 
 ### Generator gear hub
 
-The dyno motor ends in the organizers' male spline, so the 97-tooth gear bolts to a printed hub that carries their female socket unchanged (`cad.spline_hub`, `cad/spline_hub.step`). Torque runs spline, socket, six M4 bolts, gear plates. The generator torque is only about 6.4 N m at the best 1 s because of the 6:1 ratio, so the spline flanks see about 4 MPa even if only two teeth bear. The hub can also ride on two 608s on a stationary 8 mm rod to keep the backlash steady; the rod never carries torque, so there is no set screw or flat to slip. SLS PA12 is the preferred material. All four dyno motors share the 150 mm face with four M5 on a 130 mm circle, so one mount plate fits any of them. Details in `docs/spline-hub.md`.
+The dyno motor ends in the organizers' male spline, so the 97-tooth gear bolts to a printed hub that carries their female socket unchanged (`cad.spline_hub`, now `cad/archive/spline-hub/spline_hub.step`; superseded by the gear connectors in `cad/final/`). Torque runs spline, socket, six M4 bolts, gear plates. The generator torque is only about 6.4 N m at the best 1 s because of the 6:1 ratio, so the spline flanks see about 4 MPa even if only two teeth bear. The hub can also ride on two 608s on a stationary 8 mm rod to keep the backlash steady; the rod never carries torque, so there is no set screw or flat to slip. SLS PA12 is the preferred material. All four dyno motors share the 150 mm face with four M5 on a 130 mm circle, so one mount plate fits any of them. Details in `docs/archive/spline-hub.md`.
 
 ### Frame on the dyno
 
-The mount plate bolts to the dyno face (M5 holes slotted ±1 mm for backlash) and carries the wheel-rod hole 113 mm away. Laying out the stack showed that the gear hub on the spline reaches 32 mm inside the bucket tip circle, so the wheel cannot sit beside the gear as first drawn. The wheel now sits past the hub end, with its mid-plane about 75 mm from the dyno face, and the pinion reaches back to the gear plane on a PA6-CF tube from the wheel hub, with one 608 in the pinion and one in the wheel hub. Four 39.5 mm M5 standoffs join the mount plate to the housing gear-side wall, placed outside the gear's swept circle. 4:1 (16/65) was checked: with the one 10 ohm resistor it gives 344 / 536 W, about 30% down, because the generator brakes the wheel too hard; with about 23 ohm it gives 473 / 719 W. `cad.frame` makes the plates and `docs/frame.md` has the stack-up and loads.
+Superseded by the housing and gearbox plate in `cad/final/`; the plates below are in `cad/archive/frame/` and the note in `docs/archive/frame.md`.
+
+The mount plate bolts to the dyno face (M5 holes slotted ±1 mm for backlash) and carries the wheel-rod hole 113 mm away. Laying out the stack showed that the gear hub on the spline reaches 32 mm inside the bucket tip circle, so the wheel cannot sit beside the gear as first drawn. The wheel now sits past the hub end, with its mid-plane about 75 mm from the dyno face, and the pinion reaches back to the gear plane on a PA6-CF tube from the wheel hub, with one 608 in the pinion and one in the wheel hub. Four 39.5 mm M5 standoffs join the mount plate to the housing gear-side wall, placed outside the gear's swept circle. 4:1 (16/65) was checked: with the one 10 ohm resistor it gives 344 / 536 W, about 30% down, because the generator brakes the wheel too hard; with about 23 ohm it gives 473 / 719 W. `cad.frame` makes the plates and `docs/archive/frame.md` has the stack-up and loads.
 
 ### 15/98 gears and presentation figures
 
-The team's Fusion gearbox (`cad/gearbox/`) moved to 15/98, 6.53:1, at the same 113 mm centers, with the 98-tooth gear keyed directly onto the dyno spline and no printed hub. The baseline now uses it: 496 W average and 740 W best 1 s, about 9 W better than 16/97. A ratio sweep shows the 30 s average is flat from about 6.4 to 7.2:1 at nominal windage, so 6.53:1 sits on the plateau; the pinion bending margin on 4 plates is +116% and mesh loss about 3.5%. `python -m hackallax.figures` writes slide figures for the design story to `presentation/figures/`, with talking points in `presentation/README.md`. The frame drawings (`cad.frame`) still assume the printed hub and need updating for the keyed gear.
+The team's Fusion gearbox (`cad/final/gears/`) moved to 15/98, 6.53:1, at the same 113 mm centers, with the 98-tooth gear keyed directly onto the dyno spline and no printed hub. The baseline now uses it: 496 W average and 740 W best 1 s, about 9 W better than 16/97. A ratio sweep shows the 30 s average is flat from about 6.4 to 7.2:1 at nominal windage, so 6.53:1 sits on the plateau; the pinion bending margin on 4 plates is +116% and mesh loss about 3.5%. `python -m hackallax.figures` writes slide figures for the design story to `presentation/figures/`, with talking points in `presentation/README.md`. The frame drawings (`cad.frame`) still assume the printed hub and need updating for the keyed gear.
 
 ### 19/98 gears for the outer flange
 
 The team mounts the pinion on a second wheel flange outside the housing wall, a copy of the `wheelFlange` part in the main CAD: a 32 mm disc 2.9 mm thick, a 15.8 mm boss and an 8 mm bore. The pinion slides over the boss and bolts to the disc. The 15T pinion's 25.5 mm root is smaller than that disc, so the 98T tips would hit it. The smallest module 2 pinion whose root clears it is 19T with a +0.25 shift (34.0 mm root, 43.0 mm tip). The team kept the 98T gear rather than grow it to 124T (251 mm, 143 mm centers, a new frame) and accepted the lower ratio.
 
-The 98T gear keeps its -0.12 shift, so the shifts sum to +0.13 and the centers grow to 117.26 mm at a 20.34 deg working angle. Contact ratio 1.62, tip-to-root clearance 0.5 mm both ways, 1.5 mm from the 98T tips to the flange disc, and no undercut (19 teeth need -0.11 or more). A solid intersection of `cad/gearbox/pinion_19T.step` against `gear_98T.step` at mesh gives zero overlap, and a Fusion interference check of the pinion, gear, outer flange and housing in the main CAD found none.
+The 98T gear keeps its -0.12 shift, so the shifts sum to +0.13 and the centers grow to 117.26 mm at a 20.34 deg working angle. Contact ratio 1.62, tip-to-root clearance 0.5 mm both ways, 1.5 mm from the 98T tips to the flange disc, and no undercut (19 teeth need -0.11 or more). A solid intersection of `cad/final/gears/pinion_19T.step` against `gear_98T.step` at mesh gives zero overlap, and a Fusion interference check of the pinion, gear, outer flange and housing in the main CAD found none.
 
 `simulate` gives 447 W average and 683 W best 1 s, against 496 / 740 W for 15/98: about 10% less, because 5.16:1 is below the 6.4 to 7.2:1 plateau and the generator holds the wheel slower (6,256 rpm against 8,250). Current falls from 8.6 to 8.3 A and peak voltage from 86 to 83 V. The pinion bending margin rises from +117% to +132% and contact stress falls from 318 to 290 MPa (`gears.GearPair`, 822 W at 7,620 rpm). With the load open the wheel still reaches about 19,600 rpm at low windage, but it takes about 0.8 s to pass burst/1.5 against about 0.4 s, and the generator then turns about 3,800 rpm (2,500 rpm rated) with about 270 V open circuit. `gears.py` ignores profile shift, so it reports 117 mm centers and a 42 / 33 mm pinion; the STEP file has the shifted geometry. `cad.frame` now uses the 117.26 mm centers (it still draws the printed spline hub, not the keyed gear), and the slide figures use 19/98.
 
@@ -174,38 +176,22 @@ The generator in `simulate` is a placeholder (E = Ke rpm, I = E/(Rw+RL)). `gener
 
 ## CAD
 
-`hackallax/cad/pelton_bucket.py` builds the recommended Pelton bucket from `BucketParams` and writes STEP files and a dimensioned drawing. It needs CadQuery (`pip install -e ".[cad]"`).
+The final mechanical design is the team's SolidWorks assembly in `cad/final/` (mainAssmFINAL, Jack, 2026-12-05). Everything built and measured should match it. See `cad/README.md` for the full layout.
+
+- `cad/final/`: `mainAssmFINAL.zip` as delivered, the parts unzipped in `solidworks/`, a full-assembly STEP (`mainAssmFINAL.step`), the laser-cut gear profiles in `gears/` and the housing gaskets in `gaskets/` (Jack's DXF in inches and 1:1 mm SVGs for the Cricut). `cad/final/README.md` lists the parts, the key dimensions and the clash and tolerance check.
+- `cad/dyno/`: the organizers' dyno face and spline.
+- `cad/nozzle/`: nozzle section and STEP from `python -m hackallax.cad.nozzle_drawing` (same 5.0 mm throat as `nozzle2` in the final assembly).
+- `cad/archive/`: superseded designs, kept for reference. `cad/archive/README.md` says what replaced each.
+
+The CAD scripts need CadQuery (`pip install -e ".[cad]"`). Scripts for superseded parts still run and write into `cad/archive/`:
 
 ```
-python -m hackallax.cad.pelton_bucket
+python -m hackallax.cad.nozzle_drawing   # cad/nozzle/
+python -m hackallax.cad.pelton_bucket    # cad/archive/one-piece-bucket/
+python -m hackallax.cad.bucket_mount     # cad/archive/bolt-on-bucket-m4/
+python -m hackallax.cad.spline_hub       # cad/archive/spline-hub/
+python -m hackallax.cad.frame            # cad/archive/frame/
 ```
-
-Writes to `cad/`:
-
-- `pelton_bucket.step`: one bucket with its root block, at wheel angle 0
-- `pelton_bucket_pair.step`: two adjacent buckets on a rim-ring segment
-- `pelton_bucket_drawing.png`: front view, sections, side view, isometric and title block
-
-```
-python -m hackallax.cad.nozzle_drawing
-```
-
-Writes to `cad/`:
-
-- `nozzle.step`: nozzle body (threads not modelled; the port is the 7/16 in tap-drill bore)
-- `nozzle_layout.png`: nozzle and fitting on the wheel, nozzle section with every dimension, wheel section through the shaft and jet
-
-```
-python -m hackallax.cad.bucket_mount
-```
-
-Writes to `cad/`:
-
-- `bolt_on_bucket.step`: one bolt-on bucket with its tab and M4 holes, wheel frame
-- `bucket_plate.dxf`: one of the two aluminum plates for the sandwich joint (cut two)
-- `bolt_on_bucket.png`: plate layout, bucket views and the separation speeds per material
-
-`cad/Pelton_Wheel.SLDPRT` is the team's SolidWorks wheel model.
 
 ## Docs
 
@@ -216,6 +202,7 @@ Writes to `cad/`:
 - `docs/nozzle.md`: nozzle profile, distance to the wheel, fitting connection
 - `docs/materials-plan.md`: which material for which part, PA6-CF wheel with SLS PA12 as backup
 - `docs/materials.md`: material comparison
+- `docs/archive/`: superseded notes (printed spline hub, repo frame)
 - `docs/gears.md`: gear pairs, stresses, mesh loss and matching to the generator
 - `docs/electronics.md`: dyno motor and load resistor choice, R sweep, braking
 - `docs/bucket-mount.md`: bolt-on buckets on an aluminum disc, layout and material choice

@@ -262,7 +262,7 @@ def bracket_loads(cfg: DesignConfig | None = None) -> dict:
     return dict(thrust=float(js.thrust), mdot=float(js.mdot), c=float(js.c), p_in_psig=gas.pa_to_psig(st.p_nozzle_in))
 
 
-def build_step(layout: NozzleLayout, path="cad/nozzle.step"):
+def build_step(layout: NozzleLayout, path="cad/nozzle/nozzle.step"):
     """Revolved nozzle body in mm (threads not modelled: the port is the 7/16 in tap-drill bore).
 
     The jet axis is X: exit plane at X = 0, port mouth at X = overall length, so the jet

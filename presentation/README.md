@@ -22,11 +22,11 @@ That rebuilds everything in `presentation/figures/` in about three minutes (the 
 
 `figures/03_throat.png`. The hose and the 5 mm quick-connect drop pressure as flow rises, so a bigger throat gets more air at lower pressure and empties the tank sooner. The 30 s average peaks at 5.0 mm. The best 1 s keeps rising to about 5.3 mm, but the average is what most of the score depends on.
 
-Supporting CAD: `../cad/nozzle_layout.png` (cross-section, 12 mm standoff, 2.1 mm clearance to the bucket tips).
+Supporting CAD: `../cad/nozzle/nozzle_layout.png` (cross-section, 12 mm standoff, 2.1 mm clearance to the bucket tips).
 
 ### 4. Buckets
 
-Supporting CAD: `../cad/pelton_bucket_drawing.png` (28 mm wide bucket sized for the 7 mm jet at the bucket).
+Supporting CAD: `../cad/archive/one-piece-bucket/pelton_bucket_drawing.png` (28 mm wide bucket sized for the 7 mm jet at the bucket).
 
 ### 5. Gear ratio
 
@@ -46,13 +46,13 @@ Supporting CAD: `../cad/pelton_bucket_drawing.png` (28 mm wide bucket sized for 
 
 `figures/07_bucket_layouts.png`. On a single plate, the bucket's centrifugal pull acts 3 mm off the joint and bends the tab, so the bolt pattern barely matters. Clamping the tab between two plates removes the offset and lifts the separation speed from 13,000 to 17,400 rpm (single plate) to 25,400 rpm.
 
-Supporting CAD: `../cad/bolt_on_bucket.png`.
+Supporting CAD: `../cad/archive/bolt-on-bucket-m4/bolt_on_bucket.png`.
 
 ### 9. On the dyno
 
-Supporting CAD: `../cad/engine_stack.png` and `../cad/frame_plates.png`. All dyno motors share one face (four M5 on a 130 mm circle) and spline, so one mount plate fits any of them. The gear on the motor axis sits inside the wheel's circle, so the wheel sits beyond it and the pinion reaches back on a tube.
+Supporting CAD: `../cad/archive/frame/engine_stack.png` and `../cad/archive/frame/frame_plates.png`. All dyno motors share one face (four M5 on a 130 mm circle) and spline, so one mount plate fits any of them. The gear on the motor axis sits inside the wheel's circle, so the wheel sits beyond it and the pinion reaches back on a tube.
 
-These two drawings still show the printed spline hub. The team's 19/98 design keys the 98-tooth gear straight onto the spline instead (`../cad/gearbox/`), which shortens the stack. The frame drawings need regenerating for that before they go on a slide.
+These two drawings still show the printed spline hub. The team's 19/98 design keys the 98-tooth gear straight onto the spline instead (`../cad/final/gears/`), which shortens the stack. The frame drawings need regenerating for that before they go on a slide.
 
 ## Caveats to say out loud
 
