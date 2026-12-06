@@ -34,8 +34,10 @@ class HubParams:
     bolt_hole: float = 4.4       # M4 clearance
     bearing_od: float = 22.0     # 608
     bearing_w: float = 7.0
-    bearing_count: int = 2
-    web: float = 4.0             # between socket floor and bearings
+    # 0 by default: a bearing end makes the hub 18 mm longer, and the hub already sits inside
+    # the bucket tip circle, so every mm pushes the wheel further out (see cad/frame.py)
+    bearing_count: int = 0
+    web: float = 0.0             # between socket floor and bearings (use 4 with bearings)
     rod_clear: float = 9.0       # rod tip passes the web without touching
 
     @property
@@ -69,6 +71,8 @@ def build_hub(p: HubParams | None = None):
     holes = (yz(p.x_open - 1).polarArray(p.bolt_circle / 2, 0, 360, p.bolt_n)
              .circle(p.bolt_hole / 2).extrude(p.x_flange0 + p.flange_t - p.x_open + 2))
     hub = hub.cut(holes)
+    if p.bearing_count == 0:
+        return hub
     xb = p.x_socket_end + p.web
     hub = hub.cut(yz(xb).circle(p.bearing_od / 2).extrude(p.x_end - xb + 1))
     hub = hub.cut(yz(p.x_socket_end - 1).circle(p.rod_clear / 2).extrude(p.web + 2))
@@ -111,8 +115,9 @@ def drawing(hub, path: Path, p: HubParams | None = None):
     ax.annotate("97T gear plates (3)", (xg0 + 1, 40), fontsize=8)
     ax.annotate("motor spline enters here", (p.x_open - 1, -8), (p.x_open - 30, -45),
                 fontsize=8, arrowprops=dict(arrowstyle="->"))
-    ax.annotate("2 x 608 on stationary 8 mm rod", (p.x_end - 7, 6), (p.x_end - 25, 48),
-                fontsize=8, arrowprops=dict(arrowstyle="->"))
+    if p.bearing_count:
+        ax.annotate("2 x 608 on stationary 8 mm rod", (p.x_end - 7, 6), (p.x_end - 25, 48),
+                    fontsize=8, arrowprops=dict(arrowstyle="->"))
     ax.annotate("6 x M4 through flange and plates", (xg1 + 3, p.bolt_circle / 2),
                 (xg1 + 15, 55), fontsize=8, arrowprops=dict(arrowstyle="->"))
     ax.set_aspect("equal"); ax.set_xlim(-30, 75); ax.set_ylim(-60, 65)

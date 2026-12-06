@@ -30,10 +30,10 @@ Check the socket on the real motor spline before the run. If the printer runs th
 
 ## Geometry
 
-- Body 46 mm OD, 52 mm long, socket 32 mm deep from the mouth at x = 3 (the file's coordinates).
+- Body 46 mm OD, 34 mm long, socket 32 mm deep from the mouth at x = 3 (the file's coordinates).
 - The gear plates (3 x 3.175 mm) sit on a 46 mm pilot against the flange, so the gear's centre hole is cut at 46 mm (with kerf compensation).
 - Flange 72 mm OD, 6 mm thick, six 4.4 mm holes on a 58 mm circle. Use M4 bolts with washers and nyloc nuts on the flange side, snug.
-- Two 608 pockets at the outer end, 22 mm by 14 mm, behind a 4 mm web with a 9 mm hole so the rod tip clears it.
+- Two 608 pockets at the outer end are optional (`bearing_count`), off by default because they lengthen the hub by 18 mm and the hub already sits inside the bucket tip circle (`docs/frame.md`).
 - About 71 cm³ of plastic.
 
 ## Is the rod needed
@@ -44,20 +44,11 @@ The motor's spline can carry the hub by itself, but with 0.25 mm of clearance th
 
 `cad/dyno/Motor_Mount_Geometry.step` is the organizers' dyno fixture for the small (Pittman) motors: a flat face 150 mm across with four M5 threaded inserts on a 130 mm bolt circle at 0, 90, 180 and 270 deg, and the spline centred, sticking out 33 mm. The engine bolts to that face; the team does not build a motor mount of its own for these motors.
 
-`hackallax/cad/mount_plate.py` makes the gear-bay outer plate do that job (`cad/mount_plate.step`, `.dxf`, `.png`):
-
-- The 130 mm M5 pattern, slotted ±1 mm along the line of centers so backlash can be set to 0.1 to 0.15 mm, and a 38 mm hole for the spline.
-- The 8 mm wheel-rod hole 113 mm away (16/97 centers), cut in the same job, so the gear center distance comes from the laser.
-- Four M5 standoff holes to the housing side wall. Two sit beside the wheel rod, and two are on lugs at 110 mm from the motor axis so the standoffs stay clear of the 198 mm gear on the housing side. None are inside the 150 mm face, so no screw heads sit between the plate and the dyno.
-- The plate lies flat on the dyno face. The spline passes through it, the hub mouth sits 1 mm beyond it, and the gear and flange are on the housing side.
-
-The plate costs the spline some engagement: of its 33 mm (32 mm after the lead-in), 3.2 mm is inside the plate and 1 mm is in the gap, so the socket holds about 27.8 mm. That raises the flank pressure from 4.0 to about 4.3 MPa, which is still low. The socket is 32 mm deep, so the spline nose stays clear of its floor.
-
-The gear rim (99 mm radius) runs past the plate outline at the sides. It needs a guard, which can be a band or cover off the housing.
+The gear-bay outer plate is the mount plate; it is drawn with the housing walls and standoffs in `hackallax/cad/frame.py` and described in `docs/frame.md`. Its four M5 holes are slotted ±1 mm along the line of centers for backlash, and it carries the wheel-rod hole 113 mm away, cut in the same job. The plate and a 2.5 mm gap leave 26.3 mm of spline in the socket, which raises the flank pressure to about 4.6 MPa.
 
 ## Still unknown
 
-- Whether the Baldor 2 hp presents the same 150 mm face with the 130 mm M5 pattern. The spec only gives this fixture for the small motors. If the Baldor is held differently, only the hole pattern and the spline position on `mount_plate.py` change.
+- The team has confirmed all four dyno motors use the same spline and the same 130 mm M5 pattern.
 
 - How the Baldor is mounted and at what shaft height. The spec only gives a mount for the small motors.
 - Where the rod support goes. With the motor outboard of the outer plate and its spline pointing inward, the rod comes from the housing side, so it needs a bracket off the side wall coaxial with the motor.

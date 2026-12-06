@@ -76,6 +76,8 @@ The challenge requires one of the four dyno motors, so the treadmill, scooter an
 
 ## Layout
 
+The stack below is superseded by `docs/frame.md`. On the dyno the gear hub sits inside the bucket tip circle, so the wheel moves out to a mid-plane about 64 mm from the pinion, and the pinion is carried on a tube.
+
 The gears sit in a gear bay outside one side wall of the housing. Inside, they would sit in the bucket exhaust and add windage.
 
 Stack from the wheel mid-plane outward on the gear side (gaps are guesses):
